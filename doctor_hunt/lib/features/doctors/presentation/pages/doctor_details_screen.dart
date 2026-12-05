@@ -4,9 +4,9 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/services/admin_service.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/favorite_service.dart';
+import '../../../admin/data/repositories/clinic_repository.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../data/repositories/favorite_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/widgets/app_background.dart';
@@ -34,7 +34,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
   bool _isFavorite = false;
   String _clinicLocation = '';
 
-  String? get _patientUid => sl<AuthService>().currentUser?.uid;
+  String? get _patientUid => sl<AuthRepository>().currentUserId;
 
   @override
   void initState() {
@@ -42,7 +42,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
     _doctor = widget.doctor;
     _isFavorite = _doctor.isFavorite;
 
-    sl<AdminService>().getCentralClinicLocation().then((location) {
+    sl<ClinicRepository>().getCentralClinicLocation().then((location) {
       if (mounted) setState(() => _clinicLocation = location);
     });
   }
@@ -58,7 +58,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
     });
 
     try {
-      await sl<FavoriteService>().toggleFavorite(
+      await sl<FavoriteRepository>().toggleFavorite(
         patientUid: patientUid,
         doctorUid: doctorUid,
       );
@@ -73,7 +73,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
             textColor: AppColors.primary,
             onPressed: () async {
               // Re-add to favorites
-              await sl<FavoriteService>().addFavorite(
+              await sl<FavoriteRepository>().addFavorite(
                 patientUid: patientUid,
                 doctorUid: doctorUid,
               );

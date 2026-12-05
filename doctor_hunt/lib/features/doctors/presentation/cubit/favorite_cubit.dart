@@ -1,25 +1,27 @@
 import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/user_service.dart';
-import '../../../../core/services/favorite_service.dart';
+import '../../../../core/models/doctor.dart';
 import '../../../../i18n/strings.g.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../data/repositories/doctor_repository.dart';
+import '../../data/repositories/favorite_repository.dart';
 import 'favorite_state.dart';
 
 class FavoriteCubit extends Cubit<FavoriteState> {
-  final _userService = sl<UserService>();
-  final _authService = sl<AuthService>();
-  final _favoriteService = sl<FavoriteService>();
+  final DoctorRepository _doctorRepository = sl<DoctorRepository>();
+  final AuthRepository _authRepository = sl<AuthRepository>();
+  final FavoriteRepository _favoriteRepository = sl<FavoriteRepository>();
 
-  StreamSubscription? _doctorsSub;
-  StreamSubscription? _favoritesSub;
+  StreamSubscription<List<Doctor>>? _doctorsSub;
+  StreamSubscription<Set<String>>? _favoritesSub;
 
   FavoriteCubit() : super(FavoriteInitial());
 
   void loadFavorites() {
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
     if (uid == null) {
       emit(FavoriteError(t.common.errorGeneric));
       return;
@@ -31,20 +33,20 @@ class FavoriteCubit extends Cubit<FavoriteState> {
     _favoritesSub?.cancel();
 
     Set<String> currentFavoriteIds = {};
-    List<dynamic> allDoctors = []; // using dynamic temporarily, will cast to List<Doctor>
+    List<Doctor> allDoctors = [];
 
     void emitIfReady() {
       if (allDoctors.isNotEmpty) {
         final favoriteDoctors = allDoctors
             .where((d) => d.uid != null && currentFavoriteIds.contains(d.uid))
             .toList();
-        emit(FavoriteLoaded(favoriteDoctors.cast()));
+        emit(FavoriteLoaded(favoriteDoctors));
       } else {
-        emit(FavoriteLoaded([]));
+        emit(FavoriteLoaded(const []));
       }
     }
 
-    _favoritesSub = _favoriteService.streamFavoriteIds(uid).listen(
+    _favoritesSub = _favoriteRepository.watchFavoriteIds(uid).listen(
       (favorites) {
         currentFavoriteIds = favorites;
         emitIfReady();
@@ -55,7 +57,7 @@ class FavoriteCubit extends Cubit<FavoriteState> {
       },
     );
 
-    _doctorsSub = _userService.streamDoctors().listen(
+    _doctorsSub = _doctorRepository.watchDoctors().listen(
       (doctors) {
         allDoctors = doctors;
         emitIfReady();
@@ -68,16 +70,22 @@ class FavoriteCubit extends Cubit<FavoriteState> {
   }
 
   Future<void> removeFavorite(String doctorUid) async {
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
     if (uid != null) {
-      await _favoriteService.toggleFavorite(patientUid: uid, doctorUid: doctorUid);
+      await _favoriteRepository.toggleFavorite(
+        patientUid: uid,
+        doctorUid: doctorUid,
+      );
     }
   }
 
   Future<void> addFavorite(String doctorUid) async {
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
     if (uid != null) {
-      await _favoriteService.addFavorite(patientUid: uid, doctorUid: doctorUid);
+      await _favoriteRepository.addFavorite(
+        patientUid: uid,
+        doctorUid: doctorUid,
+      );
     }
   }
 

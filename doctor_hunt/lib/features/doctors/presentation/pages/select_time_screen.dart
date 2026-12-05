@@ -11,10 +11,10 @@ import 'package:intl/intl.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/booking_draft.dart';
-import '../../../../core/services/admin_service.dart';
-import '../../../../core/services/appointment_service.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/favorite_service.dart';
+import '../../../admin/data/repositories/clinic_repository.dart';
+import '../../../appointments/data/repositories/appointment_repository.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../data/repositories/favorite_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/booking_slots.dart';
@@ -59,10 +59,10 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
     );
 
     final doctorUid = widget.doctor.uid;
-    final isSignedIn = sl<AuthService>().currentUser != null;
+    final isSignedIn = sl<AuthRepository>().isSignedIn;
     if (isSignedIn && doctorUid != null && doctorUid.isNotEmpty) {
-      _bookedSlotsSubscription = sl<AppointmentService>()
-          .streamBookedSlots(doctorUid)
+      _bookedSlotsSubscription = sl<AppointmentRepository>()
+          .watchBookedSlots(doctorUid)
           .listen(
             (ids) {
               if (!mounted) return;
@@ -96,13 +96,13 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
           );
     }
 
-    sl<AdminService>().getCentralClinicLocation().then((loc) {
+    sl<ClinicRepository>().getCentralClinicLocation().then((loc) {
       if (mounted) setState(() => _clinicLocation = loc);
     });
 
-    final uid = sl<AuthService>().currentUser?.uid;
+    final uid = sl<AuthRepository>().currentUserId;
     if (uid != null && doctorUid != null) {
-      sl<FavoriteService>()
+      sl<FavoriteRepository>()
           .isFavorited(patientUid: uid, doctorUid: doctorUid)
           .then((val) {
             if (mounted) setState(() => _isFavorite = val);
@@ -215,10 +215,10 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
                   imagePath: widget.doctor.imageUrl ?? AppImages.doctor,
                   isFavorite: _isFavorite,
                   onFavoriteToggle: () async {
-                    final uid = sl<AuthService>().currentUser?.uid;
+                    final uid = sl<AuthRepository>().currentUserId;
                     final doctorUid = widget.doctor.uid;
                     if (uid == null || doctorUid == null) return;
-                    final nowFav = await sl<FavoriteService>().toggleFavorite(
+                    final nowFav = await sl<FavoriteRepository>().toggleFavorite(
                       patientUid: uid,
                       doctorUid: doctorUid,
                     );
@@ -375,7 +375,7 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
                           : AppColors.textSecondary,
                       onPressed: _selectedTime != null
                           ? () {
-                              if (sl<AuthService>().currentUser == null) {
+                              if (!sl<AuthRepository>().isSignedIn) {
                                 SnackBarHelper.showWarning(
                                   context,
                                   t.common.loginRequired,

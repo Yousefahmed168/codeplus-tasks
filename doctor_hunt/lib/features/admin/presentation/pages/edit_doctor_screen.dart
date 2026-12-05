@@ -3,8 +3,8 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/admin_service.dart';
-import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/repositories/media_repository.dart';
+import '../../data/repositories/admin_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/widgets/custom_back_button.dart';
@@ -68,7 +68,7 @@ class _EditDoctorScreenState extends State<EditDoctorScreen> {
     setState(() => _isSubmitting = true);
     try {
       if (_imagePath != null) {
-        _uploadedImageUrl = await sl<CloudinaryService>().uploadImage(
+        _uploadedImageUrl = await sl<MediaRepository>().uploadImage(
           filePath: _imagePath!,
           folder: 'doctors',
         );
@@ -85,7 +85,7 @@ class _EditDoctorScreenState extends State<EditDoctorScreen> {
       data.removeWhere((_, value) => value == null);
 
       if (widget.doctor.uid != null) {
-        await sl<AdminService>().updateDoctor(widget.doctor.uid!, data);
+        await sl<AdminRepository>().updateDoctor(widget.doctor.uid!, data);
       }
 
       if (mounted) {

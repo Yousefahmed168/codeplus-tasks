@@ -3,8 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/doctor.dart';
-import '../../../../core/services/admin_service.dart';
 import '../../../../i18n/strings.g.dart';
+import '../../data/repositories/admin_repository.dart';
 
 enum DoctorAvailabilityStatus { idle, saving, saved, failed }
 
@@ -18,12 +18,11 @@ class DoctorAvailabilityState {
   final String? errorMessage;
 }
 
-/// Owns the admin "save availability" write so the screen stops calling
-/// [AdminService] directly.
+/// Owns the admin "save availability" write.
 class DoctorAvailabilityCubit extends Cubit<DoctorAvailabilityState> {
   DoctorAvailabilityCubit() : super(const DoctorAvailabilityState());
 
-  final AdminService _adminService = sl<AdminService>();
+  final AdminRepository _adminRepository = sl<AdminRepository>();
 
   Future<void> saveAvailability({
     required Doctor doctor,
@@ -35,15 +34,19 @@ class DoctorAvailabilityCubit extends Cubit<DoctorAvailabilityState> {
     final uid = doctor.uid;
     if (uid == null) return;
 
-    emit(const DoctorAvailabilityState(status: DoctorAvailabilityStatus.saving));
+    emit(
+      const DoctorAvailabilityState(status: DoctorAvailabilityStatus.saving),
+    );
     try {
-      await _adminService.updateDoctor(uid, {
+      await _adminRepository.updateDoctor(uid, {
         'workingDays': workingDays,
         'startTime': startTime,
         'endTime': endTime,
         'slotDuration': slotDuration,
       });
-      emit(const DoctorAvailabilityState(status: DoctorAvailabilityStatus.saved));
+      emit(
+        const DoctorAvailabilityState(status: DoctorAvailabilityStatus.saved),
+      );
     } catch (e) {
       debugPrint('DoctorAvailabilityCubit: failed to save availability: $e');
       emit(

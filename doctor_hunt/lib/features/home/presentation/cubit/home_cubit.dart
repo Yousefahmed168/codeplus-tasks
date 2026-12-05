@@ -5,23 +5,25 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/enums/doctor_sort.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/favorite_service.dart';
-import '../../../../core/services/user_service.dart';
-import '../../../../core/models/patient_model.dart';
 import '../../../../core/models/doctor.dart';
+import '../../../../core/models/patient_model.dart';
 import '../../../../core/utils/doctor_sorting.dart';
 import '../../../../i18n/strings.g.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../../doctors/data/repositories/doctor_repository.dart';
+import '../../../doctors/data/repositories/favorite_repository.dart';
+import '../../../patient_profile/data/repositories/patient_repository.dart';
 import 'home_state.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  final UserService _userService = sl<UserService>();
-  final AuthService _authService = sl<AuthService>();
-  final FavoriteService _favoriteService = sl<FavoriteService>();
+  final DoctorRepository _doctorRepository = sl<DoctorRepository>();
+  final PatientRepository _patientRepository = sl<PatientRepository>();
+  final AuthRepository _authRepository = sl<AuthRepository>();
+  final FavoriteRepository _favoriteRepository = sl<FavoriteRepository>();
 
-  StreamSubscription? _patientSub;
-  StreamSubscription? _doctorsSub;
-  StreamSubscription? _favoritesSub;
+  StreamSubscription<PatientModel?>? _patientSub;
+  StreamSubscription<List<Doctor>>? _doctorsSub;
+  StreamSubscription<Set<String>>? _favoritesSub;
 
   PatientModel? _currentPatient;
   List<Doctor> _currentDoctors = [];
@@ -31,13 +33,13 @@ class HomeCubit extends Cubit<HomeState> {
 
   void loadHomeData() {
     emit(HomeLoading());
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
 
     _patientSub?.cancel();
     _doctorsSub?.cancel();
     _favoritesSub?.cancel();
 
-    _doctorsSub = _userService.streamDoctors().listen(
+    _doctorsSub = _doctorRepository.watchDoctors().listen(
       (doctors) {
         _currentDoctors = doctors;
         _emitLoaded();
@@ -49,31 +51,27 @@ class HomeCubit extends Cubit<HomeState> {
     );
 
     if (uid != null) {
-      _patientSub = _userService
-          .streamPatient(uid)
-          .listen(
-            (patient) {
-              _currentPatient = patient;
-              _emitLoaded();
-            },
-            onError: (e) {
-              debugPrint('HomeCubit: failed to load patient: $e');
-              emit(HomeError(t.common.errorGeneric));
-            },
-          );
+      _patientSub = _patientRepository.watchPatient(uid).listen(
+        (patient) {
+          _currentPatient = patient;
+          _emitLoaded();
+        },
+        onError: (e) {
+          debugPrint('HomeCubit: failed to load patient: $e');
+          emit(HomeError(t.common.errorGeneric));
+        },
+      );
 
-      _favoritesSub = _favoriteService
-          .streamFavoriteIds(uid)
-          .listen(
-            (favorites) {
-              _currentFavorites = favorites;
-              _emitLoaded();
-            },
-            onError: (e) {
-              debugPrint('HomeCubit: failed to load favorites: $e');
-              emit(HomeError(t.common.errorGeneric));
-            },
-          );
+      _favoritesSub = _favoriteRepository.watchFavoriteIds(uid).listen(
+        (favorites) {
+          _currentFavorites = favorites;
+          _emitLoaded();
+        },
+        onError: (e) {
+          debugPrint('HomeCubit: failed to load favorites: $e');
+          emit(HomeError(t.common.errorGeneric));
+        },
+      );
     } else {
       _emitLoaded();
     }
@@ -96,9 +94,9 @@ class HomeCubit extends Cubit<HomeState> {
   }
 
   Future<void> toggleFavorite(String doctorUid) async {
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
     if (uid != null) {
-      await _favoriteService.toggleFavorite(
+      await _favoriteRepository.toggleFavorite(
         patientUid: uid,
         doctorUid: doctorUid,
       );

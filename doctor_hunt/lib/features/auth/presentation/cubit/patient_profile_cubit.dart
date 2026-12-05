@@ -4,33 +4,32 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/cloudinary_service.dart';
-import '../../../../core/services/user_service.dart';
 import '../../../../core/models/patient_model.dart';
-import '../../../../core/enums/user_role.dart';
+import '../../../../core/repositories/media_repository.dart';
 import '../../../../i18n/strings.g.dart';
+import '../../../patient_profile/data/repositories/patient_repository.dart';
+import '../../data/repositories/auth_repository.dart';
 import 'patient_profile_state.dart';
 
 class PatientProfileCubit extends Cubit<PatientProfileState> {
-  final UserService _userService = sl<UserService>();
-  final AuthService _authService = sl<AuthService>();
-  final CloudinaryService _cloudinaryService = sl<CloudinaryService>();
-  
+  final PatientRepository _patientRepository = sl<PatientRepository>();
+  final AuthRepository _authRepository = sl<AuthRepository>();
+  final MediaRepository _mediaRepository = sl<MediaRepository>();
+
   StreamSubscription<PatientModel?>? _patientSubscription;
 
   PatientProfileCubit() : super(PatientProfileInitial());
 
   void loadProfile() {
     emit(PatientProfileLoading());
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
     if (uid == null) {
       emit(PatientProfileError(t.common.errorGeneric));
       return;
     }
 
     _patientSubscription?.cancel();
-    _patientSubscription = _userService.streamPatient(uid).listen(
+    _patientSubscription = _patientRepository.watchPatient(uid).listen(
       (patient) {
         if (patient != null) {
           emit(PatientProfileLoaded(patient: patient));
@@ -56,16 +55,16 @@ class PatientProfileCubit extends Cubit<PatientProfileState> {
     int? gender,
     String? localImagePath,
   }) async {
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
     if (uid == null) return false;
-    
+
     emit(PatientProfileSaving(patient: currentPatient));
-    
+
     try {
       String? imageUrl = currentPatient.image;
 
       if (localImagePath != null) {
-        imageUrl = await _cloudinaryService.uploadImage(
+        imageUrl = await _mediaRepository.uploadImage(
           filePath: localImagePath,
           folder: 'patients',
         );
@@ -83,11 +82,7 @@ class PatientProfileCubit extends Cubit<PatientProfileState> {
         image: imageUrl,
       );
 
-      await _userService.updateUser(
-        uid,
-        updated.toUpdateData(),
-        role: UserRole.patient,
-      );
+      await _patientRepository.updatePatient(uid, updated.toUpdateData());
 
       // Always exit the transient saving state. Relying on the Firestore stream
       // to push the new document is unsafe: a write that does not change any
@@ -103,11 +98,11 @@ class PatientProfileCubit extends Cubit<PatientProfileState> {
       return false;
     }
   }
-  
+
   Future<void> logout() async {
     await _patientSubscription?.cancel();
     _patientSubscription = null;
-    await _authService.logout();
+    await _authRepository.logout();
   }
 
   @override

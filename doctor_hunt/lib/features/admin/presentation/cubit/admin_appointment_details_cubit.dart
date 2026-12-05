@@ -1,11 +1,13 @@
 import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/appointment_model.dart';
-import '../../../../core/services/appointment_service.dart';
-import '../../../../core/services/auth_service.dart';
 import '../../../../i18n/strings.g.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../../appointments/data/repositories/appointment_repository.dart';
 
 class AdminAppointmentDetailsState {
   final AppointmentModel appointment;
@@ -37,75 +39,80 @@ class AdminAppointmentDetailsState {
 
 class AdminAppointmentDetailsCubit
     extends Cubit<AdminAppointmentDetailsState> {
-  final AppointmentService _appointmentService;
+  final AppointmentRepository _appointmentRepository;
+  final AuthRepository _authRepository;
   StreamSubscription<AppointmentModel?>? _subscription;
 
   AdminAppointmentDetailsCubit({
     required AppointmentModel initialAppointment,
-    AppointmentService? appointmentService,
-  })  : _appointmentService =
-            appointmentService ?? sl<AppointmentService>(),
-        super(AdminAppointmentDetailsState(appointment: initialAppointment)) {
+    AppointmentRepository? appointmentRepository,
+    AuthRepository? authRepository,
+  }) : _appointmentRepository =
+           appointmentRepository ?? sl<AppointmentRepository>(),
+       _authRepository = authRepository ?? sl<AuthRepository>(),
+       super(AdminAppointmentDetailsState(appointment: initialAppointment)) {
     _subscribeToAppointment(initialAppointment.id);
   }
 
   void _subscribeToAppointment(String appointmentId) {
     if (appointmentId.isEmpty) return;
     // Guard: never open a Firestore listener without an authenticated admin.
-    if (sl<AuthService>().currentUser == null) return;
+    if (!_authRepository.isSignedIn) return;
     _subscription?.cancel();
-    _subscription = _appointmentService
-        .streamAppointmentById(appointmentId)
+    _subscription = _appointmentRepository
+        .watchAppointmentById(appointmentId)
         .listen(
-      (updated) {
-        if (updated != null) {
-          emit(state.copyWith(appointment: updated));
-        }
-      },
-      onError: (err) {
-        debugPrint('AdminAppointmentDetailsCubit stream error: $err');
-        emit(state.copyWith(errorMessage: t.common.errorGeneric));
-      },
-    );
+          (updated) {
+            if (updated != null) {
+              emit(state.copyWith(appointment: updated));
+            }
+          },
+          onError: (err) {
+            debugPrint('AdminAppointmentDetailsCubit stream error: $err');
+            emit(state.copyWith(errorMessage: t.common.errorGeneric));
+          },
+        );
   }
 
   Future<void> cancelAppointment() async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
     try {
-      await _appointmentService.cancelAppointment(state.appointment.id);
-      emit(state.copyWith(
-        isLoading: false,
-        appointment: state.appointment.copyWith(
-          status: AppointmentStatus.cancelled,
+      await _appointmentRepository.cancelAppointment(state.appointment.id);
+      emit(
+        state.copyWith(
+          isLoading: false,
+          appointment: state.appointment.copyWith(
+            status: AppointmentStatus.cancelled,
+          ),
+          successAction: 'cancelled',
         ),
-        successAction: 'cancelled',
-      ));
+      );
     } catch (e) {
       debugPrint('AdminAppointmentDetailsCubit: action failed: $e');
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: t.common.errorGeneric,
-      ));
+      emit(
+        state.copyWith(isLoading: false, errorMessage: t.common.errorGeneric),
+      );
     }
   }
 
   Future<void> completeAppointment() async {
     emit(state.copyWith(isLoading: true, errorMessage: null));
     try {
-      await _appointmentService.completeAppointment(state.appointment.id);
-      emit(state.copyWith(
-        isLoading: false,
-        appointment: state.appointment.copyWith(
-          status: AppointmentStatus.completed,
+      await _appointmentRepository.completeAppointment(state.appointment.id);
+      emit(
+        state.copyWith(
+          isLoading: false,
+          appointment: state.appointment.copyWith(
+            status: AppointmentStatus.completed,
+          ),
+          successAction: 'completed',
         ),
-        successAction: 'completed',
-      ));
+      );
     } catch (e) {
       debugPrint('AdminAppointmentDetailsCubit: action failed: $e');
-      emit(state.copyWith(
-        isLoading: false,
-        errorMessage: t.common.errorGeneric,
-      ));
+      emit(
+        state.copyWith(isLoading: false, errorMessage: t.common.errorGeneric),
+      );
     }
   }
 

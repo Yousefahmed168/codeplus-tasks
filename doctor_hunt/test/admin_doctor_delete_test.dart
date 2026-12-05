@@ -1,6 +1,6 @@
 import 'package:doctor_hunt/core/di/service_locator.dart';
 import 'package:doctor_hunt/core/models/doctor.dart';
-import 'package:doctor_hunt/core/services/admin_service.dart';
+import 'package:doctor_hunt/features/admin/data/repositories/admin_repository.dart';
 import 'package:doctor_hunt/features/admin/presentation/pages/admin_doctor_details_screen.dart';
 import 'package:doctor_hunt/i18n/strings.g.dart';
 import 'package:flutter/material.dart';
@@ -13,12 +13,12 @@ import 'fakes/fake_services.dart';
 void main() {
   setUpAll(() => LocaleSettings.setLocaleSync(AppLocale.en));
 
-  late FakeAdminService admin;
+  late FakeAdminRepository admin;
 
   setUp(() async {
     await sl.reset();
-    admin = FakeAdminService();
-    sl.registerSingleton<AdminService>(admin);
+    admin = FakeAdminRepository();
+    sl.registerSingleton<AdminRepository>(admin);
   });
 
   tearDown(() => sl.reset());

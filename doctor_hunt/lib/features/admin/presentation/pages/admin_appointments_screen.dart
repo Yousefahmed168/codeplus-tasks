@@ -5,7 +5,7 @@ import 'package:go_router/go_router.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/appointment_model.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/services/auth_service.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/string_utils.dart';
@@ -31,7 +31,7 @@ class _AdminAppointmentsScreenState extends State<AdminAppointmentsScreen> {
 
   /// Initials of the signed-in admin (falls back to the localized label).
   String get _adminInitials {
-    final name = sl<AuthService>().currentUser?.displayName?.trim() ?? '';
+    final name = sl<AuthRepository>().currentUserName?.trim() ?? '';
     final label = name.isEmpty ? t.admin.settings.adminFallbackName : name;
     return StringUtils.getInitials(label);
   }

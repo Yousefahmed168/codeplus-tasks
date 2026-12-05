@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/auth_service.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/widgets/custom_text_form_field.dart';
@@ -75,7 +75,7 @@ class _ForgotPasswordDialogState extends State<ForgotPasswordDialog> {
       if (widget.onSend != null) {
         widget.onSend!(email);
       } else {
-        await sl<AuthService>().sendPasswordResetEmail(email);
+        await sl<AuthRepository>().sendPasswordResetEmail(email);
       }
       if (!mounted) return;
       Navigator.of(context).pop();

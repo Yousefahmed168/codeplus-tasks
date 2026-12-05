@@ -1,9 +1,9 @@
 import 'package:doctor_hunt/core/di/service_locator.dart';
 import 'package:doctor_hunt/core/models/appointment_model.dart';
-import 'package:doctor_hunt/core/services/appointment_service.dart';
-import 'package:doctor_hunt/core/services/auth_service.dart';
+import 'package:doctor_hunt/features/appointments/data/repositories/appointment_repository.dart';
 import 'package:doctor_hunt/features/appointments/view_models/appointments_cubit.dart';
 import 'package:doctor_hunt/features/appointments/view_models/appointments_state.dart';
+import 'package:doctor_hunt/features/auth/data/repositories/auth_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fakes/fake_services.dart';
@@ -24,16 +24,16 @@ AppointmentModel _appointment(String id, AppointmentStatus status) {
 }
 
 void main() {
-  late FakeAuthService auth;
-  late FakeAppointmentService appointments;
+  late FakeAuthRepository auth;
+  late FakeAppointmentRepository appointments;
   late AppointmentsCubit cubit;
 
   setUp(() {
     sl.reset();
-    auth = FakeAuthService();
-    appointments = FakeAppointmentService();
-    sl.registerSingleton<AuthService>(auth);
-    sl.registerSingleton<AppointmentService>(appointments);
+    auth = FakeAuthRepository();
+    appointments = FakeAppointmentRepository();
+    sl.registerSingleton<AuthRepository>(auth);
+    sl.registerSingleton<AppointmentRepository>(appointments);
     cubit = AppointmentsCubit();
   });
 
@@ -44,7 +44,7 @@ void main() {
   });
 
   test('loadAppointments without an authenticated user emits an error', () {
-    auth.currentUserValue = null;
+    auth.currentUserIdValue = null;
 
     cubit.loadAppointments();
 
@@ -52,7 +52,7 @@ void main() {
   });
 
   test('loadAppointments streams and groups appointments by status', () async {
-    auth.currentUserValue = FakeUser(uid: 'patient-1');
+    auth.currentUserIdValue = 'patient-1';
 
     cubit.loadAppointments();
     await Future<void>.delayed(Duration.zero);
@@ -73,16 +73,16 @@ void main() {
     expect(loaded.cancelled.single.id, 'a3');
   });
 
-  test('cancelAppointment delegates to the service', () async {
-    auth.currentUserValue = FakeUser(uid: 'patient-1');
+  test('cancelAppointment delegates to the repository', () async {
+    auth.currentUserIdValue = 'patient-1';
 
     await cubit.cancelAppointment('a1');
 
     expect(appointments.cancelledIds, contains('a1'));
   });
 
-  test('submitReview forwards the current user id to the service', () async {
-    auth.currentUserValue = FakeUser(uid: 'patient-1');
+  test('submitReview forwards the current user id to the repository', () async {
+    auth.currentUserIdValue = 'patient-1';
 
     await cubit.submitReview(
       appointmentId: 'a1',
@@ -98,7 +98,7 @@ void main() {
   });
 
   test('submitReview is a no-op when there is no authenticated user', () async {
-    auth.currentUserValue = null;
+    auth.currentUserIdValue = null;
 
     await cubit.submitReview(
       appointmentId: 'a1',

@@ -4,13 +4,14 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../core/di/service_locator.dart';
+import '../../core/enums/user_role.dart';
 import '../../core/routes/app_routes.dart';
-import '../../core/services/auth_service.dart';
 import '../../core/services/local/shared_pref.dart';
 import '../../core/theme/style_atoms.dart';
 import '../../core/utils/app_images.dart';
 import '../../core/widgets/widgets.dart';
 import '../../i18n/strings.g.dart';
+import '../auth/data/repositories/auth_repository.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -30,20 +31,21 @@ class _SplashScreenState extends State<SplashScreen> {
     await Future.delayed(const Duration(seconds: 3));
     if (!mounted) return;
 
-    final currentUser = sl<AuthService>().currentUser;
-    if (currentUser == null) {
+    final auth = sl<AuthRepository>();
+    final uid = auth.currentUserId;
+    if (uid == null) {
       // First launch → onboarding; afterwards → role selection.
       context.go(
         SharedPref.isOnboardingShown() ? AppRoutes.role : AppRoutes.onboarding,
       );
     } else {
       // Logged in → check role
-      final role = await sl<AuthService>().getUserRole(currentUser.uid);
+      final role = await auth.getUserRole(uid);
       if (!mounted) return;
 
       if (role == null) {
         context.go(AppRoutes.role);
-      } else if (role.name == 'admin') {
+      } else if (role == UserRole.admin) {
         context.go(AppRoutes.adminMain);
       } else {
         context.go(AppRoutes.home);

@@ -6,10 +6,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/auth_service.dart';
-import '../../../../core/services/user_service.dart';
 import '../../../../core/models/patient_model.dart';
 import '../../../../i18n/strings.g.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../data/repositories/patient_repository.dart';
 import 'patient_settings_state.dart';
 
 /// Owns the settings screen: stored preferences, the app version and the live
@@ -20,8 +20,8 @@ class PatientSettingsCubit extends Cubit<PatientSettingsState> {
   /// SharedPreferences key for the notifications switch.
   static const String notificationsKey = 'patient_notifications_enabled';
 
-  final UserService _userService = sl<UserService>();
-  final AuthService _authService = sl<AuthService>();
+  final PatientRepository _patientRepository = sl<PatientRepository>();
+  final AuthRepository _authRepository = sl<AuthRepository>();
 
   StreamSubscription<PatientModel?>? _patientSubscription;
 
@@ -42,8 +42,7 @@ class PatientSettingsCubit extends Cubit<PatientSettingsState> {
       if (isClosed) return;
       emit(
         state.copyWith(
-          notificationsEnabled:
-              preferences.getBool(notificationsKey) ?? true,
+          notificationsEnabled: preferences.getBool(notificationsKey) ?? true,
         ),
       );
     } catch (e) {
@@ -66,11 +65,11 @@ class PatientSettingsCubit extends Cubit<PatientSettingsState> {
   }
 
   void _listenToPatient() {
-    final uid = _authService.currentUser?.uid;
+    final uid = _authRepository.currentUserId;
     if (uid == null) return;
 
     _patientSubscription?.cancel();
-    _patientSubscription = _userService.streamPatient(uid).listen(
+    _patientSubscription = _patientRepository.watchPatient(uid).listen(
       (patient) {
         if (isClosed) return;
         emit(state.copyWith(patient: patient));
@@ -100,7 +99,7 @@ class PatientSettingsCubit extends Cubit<PatientSettingsState> {
     try {
       await _patientSubscription?.cancel();
       _patientSubscription = null;
-      await _authService.logout();
+      await _authRepository.logout();
     } catch (e) {
       debugPrint('PatientSettingsCubit: failed to log out: $e');
       if (!isClosed) {

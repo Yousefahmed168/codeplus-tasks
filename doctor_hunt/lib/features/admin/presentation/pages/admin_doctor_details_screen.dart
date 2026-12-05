@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/services/admin_service.dart';
+import '../../data/repositories/admin_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/models/doctor.dart';
@@ -74,7 +74,7 @@ class _AdminDoctorDetailsScreenState extends State<AdminDoctorDetailsScreen> {
 
     if (confirmed != true || !mounted) return;
     try {
-      await sl<AdminService>().toggleDoctorStatus(uid, willActivate);
+      await sl<AdminRepository>().toggleDoctorStatus(uid, willActivate);
       if (mounted) {
         setState(() => _doctor = _doctor.copyWith(isActive: willActivate));
         SnackBarHelper.show(
@@ -124,7 +124,7 @@ class _AdminDoctorDetailsScreenState extends State<AdminDoctorDetailsScreen> {
 
     setState(() => _isDeleting = true);
     try {
-      await sl<AdminService>().deleteDoctor(uid);
+      await sl<AdminRepository>().deleteDoctor(uid);
       if (!mounted) return;
       SnackBarHelper.showSuccess(
         context,

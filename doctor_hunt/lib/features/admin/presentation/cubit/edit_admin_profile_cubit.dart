@@ -1,10 +1,10 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/admin_service.dart';
-import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/repositories/media_repository.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../data/repositories/clinic_repository.dart';
 
 enum EditAdminProfileStatus { idle, saving, success, failed }
 
@@ -37,14 +37,13 @@ class EditAdminProfileState {
 class EditAdminProfileCubit extends Cubit<EditAdminProfileState> {
   EditAdminProfileCubit() : super(const EditAdminProfileState());
 
-  final AdminService _adminService = sl<AdminService>();
-  final CloudinaryService _cloudinary = sl<CloudinaryService>();
-
-  User? get _user => FirebaseAuth.instance.currentUser;
+  final ClinicRepository _clinicRepository = sl<ClinicRepository>();
+  final MediaRepository _mediaRepository = sl<MediaRepository>();
+  final AuthRepository _authRepository = sl<AuthRepository>();
 
   Future<void> load() async {
     try {
-      final location = await _adminService.getCentralClinicLocation();
+      final location = await _clinicRepository.getCentralClinicLocation();
       emit(
         EditAdminProfileState(
           status: state.status,
@@ -90,8 +89,7 @@ class EditAdminProfileCubit extends Cubit<EditAdminProfileState> {
     required String email,
     required String clinicLocation,
   }) async {
-    final user = _user;
-    if (user == null) return;
+    if (!_authRepository.isSignedIn) return;
 
     emit(
       EditAdminProfileState(
@@ -105,35 +103,22 @@ class EditAdminProfileCubit extends Cubit<EditAdminProfileState> {
       String? photoUrl;
       final imagePath = state.imagePath;
       if (imagePath != null) {
-        photoUrl = await _cloudinary.uploadImage(
+        photoUrl = await _mediaRepository.uploadImage(
           filePath: imagePath,
           folder: 'admin_profiles',
         );
       }
 
-      if (name != user.displayName) {
-        await user.updateDisplayName(name);
-      }
+      await _authRepository.updateDisplayName(name);
       if (photoUrl != null) {
-        await user.updatePhotoURL(photoUrl);
+        await _authRepository.updatePhotoUrl(photoUrl);
       }
 
-      // A changed email needs a fresh sign-in. Firebase sends a verification
-      // link and only applies the change after the user confirms it.
-      var emailChanged = false;
-      if (email.isNotEmpty && email != user.email) {
-        emailChanged = true;
-        try {
-          await user.verifyBeforeUpdateEmail(email);
-        } on FirebaseAuthException catch (e) {
-          // Stale sessions cannot change the email; surface it via the state
-          // (the screen shows the re-auth warning) instead of failing the save.
-          if (e.code != 'requires-recent-login') rethrow;
-        }
-      }
+      final emailChange = await _authRepository.changeEmail(email);
+      final emailChanged = emailChange != EmailChangeResult.unchanged;
 
       if (clinicLocation.isNotEmpty) {
-        await _adminService.updateCentralClinicLocation(clinicLocation);
+        await _clinicRepository.updateCentralClinicLocation(clinicLocation);
       }
 
       emit(

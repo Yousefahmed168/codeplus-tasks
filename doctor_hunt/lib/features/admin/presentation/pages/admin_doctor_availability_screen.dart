@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/admin_service.dart';
+import '../../data/repositories/clinic_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/models/doctor.dart';
@@ -85,7 +85,7 @@ class _AdminDoctorAvailabilityScreenState
     _endTime = widget.doctor.endTime;
     _slotDuration = widget.doctor.slotDuration;
 
-    sl<AdminService>().getCentralClinicLocation().then((location) {
+    sl<ClinicRepository>().getCentralClinicLocation().then((location) {
       if (mounted) setState(() => _clinicLocation = location);
     });
   }

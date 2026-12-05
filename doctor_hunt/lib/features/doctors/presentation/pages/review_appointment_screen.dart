@@ -8,8 +8,8 @@ import '../../../../core/errors/exceptions.dart';
 import '../../../../core/models/appointment_model.dart';
 import '../../../../core/models/booking_draft.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/services/appointment_service.dart';
-import '../../../../core/services/auth_service.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../../appointments/data/repositories/appointment_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/snack_bar_helper.dart';
@@ -38,8 +38,9 @@ class _ReviewAppointmentScreenState extends State<ReviewAppointmentScreen> {
   bool _isBooking = false;
 
   Future<void> _confirm() async {
-    final currentUser = sl<AuthService>().currentUser;
-    if (currentUser == null) {
+    final auth = sl<AuthRepository>();
+    final patientId = auth.currentUserId;
+    if (patientId == null) {
       SnackBarHelper.showWarning(context, t.common.loginRequired);
       return;
     }
@@ -50,9 +51,9 @@ class _ReviewAppointmentScreenState extends State<ReviewAppointmentScreen> {
     try {
       final appointment = AppointmentModel(
         id: '',
-        patientId: currentUser.uid,
-        patientName: currentUser.displayName ?? '',
-        patientEmail: currentUser.email ?? '',
+        patientId: patientId,
+        patientName: auth.currentUserName ?? '',
+        patientEmail: auth.currentUserEmail ?? '',
         doctorId: draft.doctor.uid ?? '',
         doctorName: draft.doctor.name ?? '',
         doctorSpecialty: draft.doctor.specialization,
@@ -64,7 +65,7 @@ class _ReviewAppointmentScreenState extends State<ReviewAppointmentScreen> {
         status: AppointmentStatus.upcoming,
       );
 
-      await sl<AppointmentService>().createAppointment(appointment);
+      await sl<AppointmentRepository>().createAppointment(appointment);
       if (!mounted) return;
 
       showDialog(

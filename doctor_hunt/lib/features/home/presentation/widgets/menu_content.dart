@@ -6,7 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import '../../../../../core/theme/style_atoms.dart';
 import '../../../../../i18n/strings.g.dart';
-import '../../../../../core/services/auth_service.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../../../core/di/service_locator.dart';
 import '../../../../../core/routes/app_routes.dart';
 import '../cubit/home_cubit.dart';
@@ -162,7 +162,7 @@ class MenuContent extends StatelessWidget {
                         if (confirmed == true) {
                           if (!context.mounted) return;
                           DrawerScreen.of(context)?.closeDrawer();
-                          await sl<AuthService>().logout();
+                          await sl<AuthRepository>().logout();
                           if (context.mounted) {
                             context.go(AppRoutes.role);
                           }

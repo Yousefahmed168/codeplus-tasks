@@ -9,7 +9,7 @@ import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/services/admin_service.dart';
+import '../../data/repositories/admin_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../i18n/strings.g.dart';
@@ -36,7 +36,7 @@ class _AdminDoctorsScreenState extends State<AdminDoctorsScreen> {
   @override
   void initState() {
     super.initState();
-    _doctorsStream = sl<AdminService>().streamDoctors();
+    _doctorsStream = sl<AdminRepository>().watchDoctors();
   }
 
   @override
@@ -72,7 +72,10 @@ class _AdminDoctorsScreenState extends State<AdminDoctorsScreen> {
               Navigator.pop(ctx);
               if (uid == null) return;
               try {
-                await sl<AdminService>().toggleDoctorStatus(uid, willActivate);
+                await sl<AdminRepository>().toggleDoctorStatus(
+                  uid,
+                  willActivate,
+                );
                 if (mounted) {
                   SnackBarHelper.show(
                     context,

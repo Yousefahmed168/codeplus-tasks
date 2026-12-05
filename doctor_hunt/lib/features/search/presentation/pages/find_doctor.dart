@@ -11,7 +11,7 @@ import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/app_images.dart';
 import '../../../../core/widgets/app_background.dart';
-import '../../../../core/services/user_service.dart';
+import '../../../doctors/data/repositories/doctor_repository.dart';
 import '../../../../core/widgets/specialty_chips.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -50,7 +50,7 @@ class _FindDoctorScreenState extends State<FindDoctorScreen> {
     super.initState();
     // Cache the stream: creating it in build() would resubscribe to Firestore
     // on every keystroke/rebuild.
-    _doctorsStream = sl<UserService>().streamDoctors();
+    _doctorsStream = sl<DoctorRepository>().watchDoctors();
     // "See all" opens a sorted list, so keep the keyboard closed and let the
     // user browse. A plain search still focuses the field.
     if (widget.isTab || widget.sort != null) return;

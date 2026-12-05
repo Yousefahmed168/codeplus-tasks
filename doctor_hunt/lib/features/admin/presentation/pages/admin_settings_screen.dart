@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/services/auth_service.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/string_utils.dart';
@@ -24,12 +24,12 @@ class AdminSettingsScreen extends StatefulWidget {
 class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
   @override
   Widget build(BuildContext context) {
-    final user = sl<AuthService>().currentUser;
-    final rawName = user?.displayName?.trim() ?? '';
+    final user = sl<AuthRepository>();
+    final rawName = user.currentUserName?.trim() ?? '';
     final displayName = rawName.isEmpty
         ? t.admin.settings.adminFallbackName
         : rawName;
-    final email = user?.email?.trim() ?? '';
+    final email = user.currentUserEmail?.trim() ?? '';
     final initials = StringUtils.getInitials(displayName);
 
     return Scaffold(
@@ -52,14 +52,18 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: AppColors.primary.withValues(alpha: 0.2),
-                image: user?.photoURL != null && user!.photoURL!.isNotEmpty
+                image:
+                    user.currentUserPhotoUrl != null &&
+                        user.currentUserPhotoUrl!.isNotEmpty
                     ? DecorationImage(
-                        image: NetworkImage(user.photoURL!),
+                        image: NetworkImage(user.currentUserPhotoUrl!),
                         fit: BoxFit.cover,
                       )
                     : null,
               ),
-              child: user?.photoURL == null || user!.photoURL!.isEmpty
+              child:
+                  user.currentUserPhotoUrl == null ||
+                      user.currentUserPhotoUrl!.isEmpty
                   ? Center(
                       child: Text(
                         initials,
@@ -98,14 +102,18 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     color: AppColors.primary.withValues(alpha: 0.1),
-                    image: user?.photoURL != null && user!.photoURL!.isNotEmpty
+                    image:
+                        user.currentUserPhotoUrl != null &&
+                            user.currentUserPhotoUrl!.isNotEmpty
                         ? DecorationImage(
-                            image: NetworkImage(user.photoURL!),
+                            image: NetworkImage(user.currentUserPhotoUrl!),
                             fit: BoxFit.cover,
                           )
                         : null,
                   ),
-                  child: user?.photoURL == null || user!.photoURL!.isEmpty
+                  child:
+                      user.currentUserPhotoUrl == null ||
+                          user.currentUserPhotoUrl!.isEmpty
                       ? Icon(
                           MyIcons.person,
                           color: AppColors.primary,
@@ -175,7 +183,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
               onPressed: () async {
                 final confirmed = await LogoutDialog.show(context);
                 if (confirmed == true) {
-                  await sl<AuthService>().logout();
+                  await sl<AuthRepository>().logout();
                   if (!context.mounted) return;
                   context.go(AppRoutes.role);
                 }

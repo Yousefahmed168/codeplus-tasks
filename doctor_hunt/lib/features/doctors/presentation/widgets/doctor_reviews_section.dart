@@ -5,7 +5,7 @@ import 'package:shimmer/shimmer.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/review_model.dart';
-import '../../../../core/services/appointment_service.dart';
+import '../../../appointments/data/repositories/appointment_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/string_utils.dart';
@@ -35,7 +35,7 @@ class DoctorReviewsSection extends StatelessWidget {
         _RatingSummary(rating: rating, reviewsCount: reviewsCount),
         12.verticalSpace,
         StreamBuilder<List<ReviewModel>>(
-          stream: sl<AppointmentService>().streamReviewsForDoctor(doctorId),
+          stream: sl<AppointmentRepository>().watchReviewsForDoctor(doctorId),
           builder: (context, snapshot) {
             if (snapshot.connectionState == ConnectionState.waiting) {
               return const _ReviewsShimmer();

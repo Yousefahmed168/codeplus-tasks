@@ -10,7 +10,7 @@ import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/app_images.dart';
-import '../../../../core/services/auth_service.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../../i18n/strings.g.dart';
 import '../cubit/favorite_cubit.dart';
 import '../cubit/favorite_state.dart';
@@ -22,7 +22,7 @@ class FavoriteDoctorsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final patientUid = sl<AuthService>().currentUser?.uid;
+    final patientUid = sl<AuthRepository>().currentUserId;
 
     if (patientUid == null) {
       return AppBackground(

@@ -4,8 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../../core/di/service_locator.dart';
-import '../../../../core/services/admin_service.dart';
-import '../../../../core/services/cloudinary_service.dart';
+import '../../../../core/repositories/media_repository.dart';
+import '../../data/repositories/admin_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/models/doctor.dart';
@@ -57,7 +57,7 @@ class _CreateDoctorScreenState extends State<CreateDoctorScreen> {
     try {
       if (_imageFile != null) {
         final bytes = await _imageFile!.readAsBytes();
-        _uploadedImageUrl = await sl<CloudinaryService>().uploadImageBytes(
+        _uploadedImageUrl = await sl<MediaRepository>().uploadImageBytes(
           bytes: bytes,
           fileName: _imageFile!.name,
           folder: 'doctors',
@@ -71,7 +71,7 @@ class _CreateDoctorScreenState extends State<CreateDoctorScreen> {
         consultationFee: double.tryParse(_feeCtrl.text.trim()) ?? 0.0,
       );
 
-      await sl<AdminService>().createDoctor(doctor);
+      await sl<AdminRepository>().createDoctor(doctor);
 
       if (mounted) {
         SnackBarHelper.showSuccess(context, t.admin.createDoctor.success);
