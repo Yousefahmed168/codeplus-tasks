@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shimmer/shimmer.dart';
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/enums/doctor_sort.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/colors.dart';
@@ -218,7 +219,7 @@ class _HomeScreenState extends State<HomeScreen> {
           return PopularDoctorCard(
             imagePath: _imageOf(doctor),
             name: doctor.name ?? '',
-            specialty: doctor.specialization ?? '',
+            specialty: specialtyLabel(doctor.specialization),
             rating: doctor.rating ?? 0,
             reviewsCount: doctor.reviewsCount,
             fee: doctor.consultationFee,

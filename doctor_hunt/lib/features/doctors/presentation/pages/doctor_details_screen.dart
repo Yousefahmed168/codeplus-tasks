@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../admin/data/repositories/clinic_repository.dart';
@@ -151,7 +152,7 @@ class _DoctorDetailsScreenState extends State<DoctorDetailsScreen> {
                     children: [
                       DoctorInfoCard(
                         name: _doctor.name ?? '',
-                        specialty: _doctor.specialization ?? '',
+                        specialty: specialtyLabel(_doctor.specialization),
                         rating: _doctor.rating ?? 0,
                         reviewsCount: _doctor.reviewsCount,
                         consultationFee: _doctor.consultationFee,

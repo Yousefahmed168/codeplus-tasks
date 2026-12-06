@@ -160,7 +160,6 @@ class _AdminDoctorsScreenState extends State<AdminDoctorsScreen> {
 
           final matchesCategory =
               _selectedCategory == null ||
-              _selectedCategory == allLabel ||
               (d.specialization ?? '').toLowerCase().contains(category ?? '');
 
           return matchesSearch && matchesCategory;
@@ -171,7 +170,8 @@ class _AdminDoctorsScreenState extends State<AdminDoctorsScreen> {
             .where((doctor) => doctor.isActive)
             .length;
 
-        final categoryPills = [allLabel, ...medicalSpecializations];
+        // Selection values stay in English; only the chip label is localized.
+        final categoryPills = <String?>[null, ...medicalSpecializations];
 
         return ListView(
           padding: EdgeInsets.all(16.r),
@@ -203,14 +203,11 @@ class _AdminDoctorsScreenState extends State<AdminDoctorsScreen> {
                 separatorBuilder: (_, _) => 8.horizontalSpace,
                 itemBuilder: (context, index) {
                   final cat = categoryPills[index];
-                  final isSelected =
-                      (_selectedCategory == cat) ||
-                      (_selectedCategory == null && cat == allLabel);
+                  final isSelected = _selectedCategory == cat;
+                  final label = cat == null ? allLabel : specialtyLabel(cat);
                   return GestureDetector(
                     onTap: () {
-                      setState(() {
-                        _selectedCategory = cat == allLabel ? null : cat;
-                      });
+                      setState(() => _selectedCategory = cat);
                     },
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
@@ -239,7 +236,7 @@ class _AdminDoctorsScreenState extends State<AdminDoctorsScreen> {
                       ),
                       child: Center(
                         child: Text(
-                          cat,
+                          label,
                           style: context.semiBold12.copyWith(
                             color: isSelected
                                 ? AppColors.textOnPrimary

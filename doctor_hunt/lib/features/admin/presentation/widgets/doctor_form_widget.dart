@@ -162,6 +162,7 @@ class DoctorFormWidget extends StatelessWidget {
             value: selectedSpecialty,
             hintText: t.admin.createDoctor.specialtyHint,
             items: medicalSpecializations,
+            labelBuilder: specialtyLabel,
             onChanged: onSpecialtyChanged,
             validator: (v) => v == null ? t.admin.createDoctor.specialtyHint : null,
           ),

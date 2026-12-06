@@ -13,6 +13,7 @@ class CustomDropdown<T> extends StatelessWidget {
     this.validator,
     this.prefixIcon,
     this.isExpanded = false,
+    this.labelBuilder,
   });
 
   final List<T> items;
@@ -22,6 +23,9 @@ class CustomDropdown<T> extends StatelessWidget {
   final String? Function(T?)? validator;
   final Widget? prefixIcon;
   final bool isExpanded;
+
+  /// Optional display label; keeps the stored [items] values untouched.
+  final String Function(T item)? labelBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -56,7 +60,7 @@ class CustomDropdown<T> extends StatelessWidget {
         return DropdownMenuItem<T>(
           value: item,
           child: Text(
-            item.toString(),
+            labelBuilder?.call(item) ?? item.toString(),
             style: context.semiBold14.textPrimary,
             overflow: TextOverflow.ellipsis,
           ),

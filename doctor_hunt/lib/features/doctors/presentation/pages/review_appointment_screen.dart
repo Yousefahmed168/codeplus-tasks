@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/models/appointment_model.dart';
@@ -142,7 +143,7 @@ class _ReviewAppointmentScreenState extends State<ReviewAppointmentScreen> {
                       label: t.review.doctor,
                       value: doctor.specialization == null
                           ? (doctor.name ?? '')
-                          : '${doctor.name ?? ''} - ${doctor.specialization}',
+                          : '${doctor.name ?? ''} - ${specialtyLabel(doctor.specialization)}',
                     ),
                     Divider(height: 24.h, color: AppColors.divider),
                     _SummaryRow(

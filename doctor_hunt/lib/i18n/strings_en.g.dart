@@ -42,6 +42,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 
 	// Translations
 	late final Translations$common$en common = Translations$common$en._(_root);
+	late final Translations$specializations$en specializations = Translations$specializations$en._(_root);
 	late final Translations$onboarding$en onboarding = Translations$onboarding$en._(_root);
 	late final Translations$roleSelection$en roleSelection = Translations$roleSelection$en._(_root);
 	late final Translations$auth$en auth = Translations$auth$en._(_root);
@@ -167,6 +168,87 @@ class Translations$common$en {
 
 	/// en: '\$$amount'
 	String amount({required Object amount}) => '\$${amount}';
+}
+
+// Path: specializations
+class Translations$specializations$en {
+	Translations$specializations$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Cardiologist'
+	String get cardiologist => 'Cardiologist';
+
+	/// en: 'Dermatologist'
+	String get dermatologist => 'Dermatologist';
+
+	/// en: 'Pediatrician'
+	String get pediatrician => 'Pediatrician';
+
+	/// en: 'Orthopedist'
+	String get orthopedist => 'Orthopedist';
+
+	/// en: 'Neurologist'
+	String get neurologist => 'Neurologist';
+
+	/// en: 'Ophthalmologist'
+	String get ophthalmologist => 'Ophthalmologist';
+
+	/// en: 'Dentist'
+	String get dentist => 'Dentist';
+
+	/// en: 'General Practitioner'
+	String get generalPractitioner => 'General Practitioner';
+
+	/// en: 'Psychiatrist'
+	String get psychiatrist => 'Psychiatrist';
+
+	/// en: 'Urologist'
+	String get urologist => 'Urologist';
+
+	/// en: 'ENT Specialist'
+	String get entSpecialist => 'ENT Specialist';
+
+	/// en: 'Gynecologist'
+	String get gynecologist => 'Gynecologist';
+
+	/// en: 'Pulmonologist'
+	String get pulmonologist => 'Pulmonologist';
+
+	/// en: 'Gastroenterologist'
+	String get gastroenterologist => 'Gastroenterologist';
+
+	/// en: 'Endocrinologist'
+	String get endocrinologist => 'Endocrinologist';
+
+	/// en: 'Rheumatologist'
+	String get rheumatologist => 'Rheumatologist';
+
+	/// en: 'Nephrologist'
+	String get nephrologist => 'Nephrologist';
+
+	/// en: 'Oncologist'
+	String get oncologist => 'Oncologist';
+
+	/// en: 'Hematologist'
+	String get hematologist => 'Hematologist';
+
+	/// en: 'Allergist'
+	String get allergist => 'Allergist';
+
+	/// en: 'Radiologist'
+	String get radiologist => 'Radiologist';
+
+	/// en: 'Anesthesiologist'
+	String get anesthesiologist => 'Anesthesiologist';
+
+	/// en: 'Surgeon'
+	String get surgeon => 'Surgeon';
+
+	/// en: 'Plastic Surgeon'
+	String get plasticSurgeon => 'Plastic Surgeon';
 }
 
 // Path: onboarding
@@ -371,8 +453,8 @@ class Translations$appointment$en {
 
 	// Translations
 
-	/// en: 'Thank You !'
-	String get successTitle => 'Thank You !';
+	/// en: 'Thank You!'
+	String get successTitle => 'Thank You!';
 
 	/// en: 'Your Appointment Successful'
 	String get successSubtitle => 'Your Appointment Successful';
@@ -1523,6 +1605,30 @@ extension on Translations {
 			'common.validation.validPhone' => 'Enter a valid phone number',
 			'common.notProvided' => 'Not provided',
 			'common.amount' => ({required Object amount}) => '\$${amount}',
+			'specializations.cardiologist' => 'Cardiologist',
+			'specializations.dermatologist' => 'Dermatologist',
+			'specializations.pediatrician' => 'Pediatrician',
+			'specializations.orthopedist' => 'Orthopedist',
+			'specializations.neurologist' => 'Neurologist',
+			'specializations.ophthalmologist' => 'Ophthalmologist',
+			'specializations.dentist' => 'Dentist',
+			'specializations.generalPractitioner' => 'General Practitioner',
+			'specializations.psychiatrist' => 'Psychiatrist',
+			'specializations.urologist' => 'Urologist',
+			'specializations.entSpecialist' => 'ENT Specialist',
+			'specializations.gynecologist' => 'Gynecologist',
+			'specializations.pulmonologist' => 'Pulmonologist',
+			'specializations.gastroenterologist' => 'Gastroenterologist',
+			'specializations.endocrinologist' => 'Endocrinologist',
+			'specializations.rheumatologist' => 'Rheumatologist',
+			'specializations.nephrologist' => 'Nephrologist',
+			'specializations.oncologist' => 'Oncologist',
+			'specializations.hematologist' => 'Hematologist',
+			'specializations.allergist' => 'Allergist',
+			'specializations.radiologist' => 'Radiologist',
+			'specializations.anesthesiologist' => 'Anesthesiologist',
+			'specializations.surgeon' => 'Surgeon',
+			'specializations.plasticSurgeon' => 'Plastic Surgeon',
 			'onboarding.pages.0.title' => 'Find Trusted Doctors',
 			'onboarding.pages.0.description' => 'Search by name or specialty to find the right doctor for you.',
 			'onboarding.pages.1.title' => 'Choose Best Doctors',
@@ -1605,7 +1711,7 @@ extension on Translations {
 			'favorite.tapHeartHint' => 'Tap the heart icon on any doctor to add them here',
 			'favorite.doctorRemoved' => ({required Object doctorName}) => '${doctorName} removed from favorites',
 			'favorite.doctorAdded' => ({required Object doctorName}) => '${doctorName} added to favorites',
-			'appointment.successTitle' => 'Thank You !',
+			'appointment.successTitle' => 'Thank You!',
 			'appointment.successSubtitle' => 'Your Appointment Successful',
 			'appointment.successMessage' => ({required Object doctorName, required Object date, required Object time}) => 'You booked an appointment with ${doctorName} on ${date}, at ${time}',
 			'appointment.doneBtn' => 'Done',

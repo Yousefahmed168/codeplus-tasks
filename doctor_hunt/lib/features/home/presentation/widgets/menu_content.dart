@@ -44,8 +44,10 @@ class MenuContent extends StatelessWidget {
                 bottom: 40.h,
                 right: 16.w,
               ),
-              child: SizedBox(
-                width: 0.65.sw,
+              child: Align(
+                alignment: AlignmentDirectional.topStart,
+                child: SizedBox(
+                  width: 0.65.sw,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -191,6 +193,7 @@ class MenuContent extends StatelessWidget {
                   ],
                 ),
               ),
+              ),
             ),
           );
         },
@@ -227,7 +230,9 @@ class _MenuItem extends StatelessWidget {
               ),
             ),
             Icon(
-              MyIcons.chevronRightRounded,
+              Directionality.of(context) == TextDirection.rtl
+                  ? MyIcons.chevronLeftRounded
+                  : MyIcons.chevronRightRounded,
               color: AppColors.background,
               size: 24.r,
             ),

@@ -5,6 +5,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:go_router/go_router.dart';
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/app_routes.dart';
 import '../../../../core/theme/colors.dart';
@@ -192,7 +193,7 @@ class FavoriteDoctorsScreen extends StatelessWidget {
                                   ),
                                   4.verticalSpace,
                                   Text(
-                                    doctor.specialization ?? '',
+                                    specialtyLabel(doctor.specialization),
                                     style: context.regular14.textSecondary,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,

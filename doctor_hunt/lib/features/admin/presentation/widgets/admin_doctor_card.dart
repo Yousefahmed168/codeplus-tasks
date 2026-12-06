@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/models/doctor.dart';
@@ -68,7 +69,7 @@ class AdminDoctorCard extends StatelessWidget {
                 ),
                 4.verticalSpace,
                 Text(
-                  doctor.specialization ?? '',
+                  specialtyLabel(doctor.specialization),
                   style: context.regular14.textSecondary,
                 ),
                 4.verticalSpace,

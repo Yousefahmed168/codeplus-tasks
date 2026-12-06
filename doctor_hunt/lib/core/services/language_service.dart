@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import '../../i18n/strings.g.dart';
 import 'local/shared_pref.dart';
 
@@ -23,6 +25,7 @@ class LanguageService {
   /// Applies [locale] (localized widgets rebuild immediately) and persists it.
   Future<void> setLanguage(AppLocale locale) async {
     await LocaleSettings.setLocale(locale, listenToDeviceLocale: false);
+    Intl.defaultLocale = locale.languageCode;
     await SharedPref.cacheLanguage(locale.languageCode);
   }
 }

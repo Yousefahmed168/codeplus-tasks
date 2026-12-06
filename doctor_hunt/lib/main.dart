@@ -3,7 +3,9 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:intl/intl.dart';
 
 import 'core/di/service_locator.dart';
 import 'core/routes/app_router.dart';
@@ -49,6 +51,9 @@ void main() async {
     await LocaleSettings.useDeviceLocale();
   }
 
+  // Keep DateFormat month/weekday names in the app language.
+  Intl.defaultLocale = LocaleSettings.currentLocale.languageCode;
+
   // Set preferred orientations
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
@@ -85,6 +90,7 @@ class MyApp extends StatelessWidget {
           routerConfig: AppRouter.router,
           locale: TranslationProvider.of(context).flutterLocale,
           supportedLocales: AppLocaleUtils.supportedLocales,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
         );
       },
     );

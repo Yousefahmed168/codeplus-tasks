@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
+import '../constants/specializations.dart';
 import '../theme/colors.dart';
 import '../theme/style_atoms.dart';
 
@@ -35,7 +36,7 @@ class SpecialtyChips extends StatelessWidget {
           final isAll = index == 0;
           final String? value = isAll ? null : specialties[index - 1];
           return _SpecialtyChip(
-            label: isAll ? allLabel : specialties[index - 1],
+            label: isAll ? allLabel : specialtyLabel(specialties[index - 1]),
             isSelected: selected == value,
             onTap: () => onSelected(value),
           );

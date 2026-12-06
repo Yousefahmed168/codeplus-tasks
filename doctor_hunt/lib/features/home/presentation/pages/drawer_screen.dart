@@ -78,6 +78,10 @@ class DrawerScreenState extends State<DrawerScreen>
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.of(context).size.width;
+    // In Arabic (RTL) the menu must slide in from the right, mirroring the
+    // LTR behaviour where it comes from the left.
+    final isRtl = Directionality.of(context) == TextDirection.rtl;
+    final dxSign = isRtl ? -1.0 : 1.0;
 
     return DoubleBackToExit(
       onPopIntercept: () {
@@ -101,7 +105,7 @@ class DrawerScreenState extends State<DrawerScreen>
               builder: (context, child) {
                 return Transform.scale(
                   scale: _menuScaleAnimation.value,
-                  alignment: Alignment.centerLeft,
+                  alignment: isRtl ? Alignment.centerRight : Alignment.centerLeft,
                   child: child,
                 );
               },
@@ -112,7 +116,7 @@ class DrawerScreenState extends State<DrawerScreen>
               animation: _animationController,
               builder: (context, child) {
                 return Transform.translate(
-                  offset: Offset(screenWidth * _slideAnimation.value.dx, 0),
+                  offset: Offset(screenWidth * _slideAnimation.value.dx * dxSign, 0),
                   child: Transform.scale(
                     scale: _scaleAnimation.value,
                     child: ClipRRect(
@@ -135,8 +139,8 @@ class DrawerScreenState extends State<DrawerScreen>
               Positioned(
                 top: 0,
                 bottom: 0,
-                left: screenWidth * 0.7,
-                right: 0,
+                left: isRtl ? 0 : screenWidth * 0.7,
+                right: isRtl ? screenWidth * 0.7 : 0,
                 child: GestureDetector(
                   onTap: closeDrawer,
                   behavior: HitTestBehavior.opaque,

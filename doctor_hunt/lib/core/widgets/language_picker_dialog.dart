@@ -29,11 +29,16 @@ class LanguagePickerDialog {
       context: context,
       builder: (dialogContext) {
         final current = LocaleSettings.currentLocale;
+        final theme = Theme.of(dialogContext);
         return SimpleDialog(
+          backgroundColor: theme.colorScheme.surface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16.r),
           ),
-          title: Text(t.common.language, style: context.bold16.textPrimary),
+          title: Text(
+            t.common.language,
+            style: context.bold16.copyWith(color: theme.colorScheme.onSurface),
+          ),
           children: [
             for (final locale in AppLocale.values)
               SimpleDialogOption(
@@ -43,7 +48,9 @@ class LanguagePickerDialog {
                     Expanded(
                       child: Text(
                         labelOf(locale),
-                        style: context.medium14.textPrimary,
+                        style: context.medium14.copyWith(
+                          color: theme.colorScheme.onSurface,
+                        ),
                       ),
                     ),
                     if (locale == current)

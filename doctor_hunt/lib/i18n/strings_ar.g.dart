@@ -39,6 +39,7 @@ class TranslationsAr with BaseTranslations<AppLocale, Translations> implements T
 
 	// Translations
 	@override late final _Translations$common$ar common = _Translations$common$ar._(_root);
+	@override late final _Translations$specializations$ar specializations = _Translations$specializations$ar._(_root);
 	@override late final _Translations$onboarding$ar onboarding = _Translations$onboarding$ar._(_root);
 	@override late final _Translations$roleSelection$ar roleSelection = _Translations$roleSelection$ar._(_root);
 	@override late final _Translations$auth$ar auth = _Translations$auth$ar._(_root);
@@ -99,6 +100,39 @@ class _Translations$common$ar implements Translations$common$en {
 	@override late final _Translations$common$validation$ar validation = _Translations$common$validation$ar._(_root);
 	@override String get notProvided => 'غير مسجل';
 	@override String amount({required Object amount}) => '\$${amount}';
+}
+
+// Path: specializations
+class _Translations$specializations$ar implements Translations$specializations$en {
+	_Translations$specializations$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get cardiologist => 'أخصائي قلب';
+	@override String get dermatologist => 'أخصائي جلدية';
+	@override String get pediatrician => 'أخصائي أطفال';
+	@override String get orthopedist => 'أخصائي عظام';
+	@override String get neurologist => 'أخصائي أعصاب';
+	@override String get ophthalmologist => 'أخصائي عيون';
+	@override String get dentist => 'أخصائي أسنان';
+	@override String get generalPractitioner => 'طبيب عام';
+	@override String get psychiatrist => 'أخصائي نفسية';
+	@override String get urologist => 'أخصائي مسالك بولية';
+	@override String get entSpecialist => 'أخصائي أنف وأذن وحنجرة';
+	@override String get gynecologist => 'أخصائي نساء وتوليد';
+	@override String get pulmonologist => 'أخصائي صدر';
+	@override String get gastroenterologist => 'أخصائي جهاز هضمي';
+	@override String get endocrinologist => 'أخصائي غدد صماء';
+	@override String get rheumatologist => 'أخصائي روماتيزم';
+	@override String get nephrologist => 'أخصائي كلى';
+	@override String get oncologist => 'أخصائي أورام';
+	@override String get hematologist => 'أخصائي دم';
+	@override String get allergist => 'أخصائي حساسية';
+	@override String get radiologist => 'أخصائي أشعة';
+	@override String get anesthesiologist => 'أخصائي تخدير';
+	@override String get surgeon => 'جراح';
+	@override String get plasticSurgeon => 'جراح تجميل';
 }
 
 // Path: onboarding
@@ -220,7 +254,7 @@ class _Translations$appointment$ar implements Translations$appointment$en {
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get successTitle => 'شكرًا ليك !';
+	@override String get successTitle => 'شكرًا لك!';
 	@override String get successSubtitle => 'تم تأكيد حجزك بنجاح';
 	@override String successMessage({required Object doctorName, required Object date, required Object time}) => 'لقد حجزت موعدًا مع ${doctorName} يوم ${date} الساعة ${time}';
 	@override String get doneBtn => 'تم';
@@ -828,6 +862,30 @@ extension on TranslationsAr {
 			'common.validation.validPhone' => 'أدخل رقم هاتف صحيح',
 			'common.notProvided' => 'غير مسجل',
 			'common.amount' => ({required Object amount}) => '\$${amount}',
+			'specializations.cardiologist' => 'أخصائي قلب',
+			'specializations.dermatologist' => 'أخصائي جلدية',
+			'specializations.pediatrician' => 'أخصائي أطفال',
+			'specializations.orthopedist' => 'أخصائي عظام',
+			'specializations.neurologist' => 'أخصائي أعصاب',
+			'specializations.ophthalmologist' => 'أخصائي عيون',
+			'specializations.dentist' => 'أخصائي أسنان',
+			'specializations.generalPractitioner' => 'طبيب عام',
+			'specializations.psychiatrist' => 'أخصائي نفسية',
+			'specializations.urologist' => 'أخصائي مسالك بولية',
+			'specializations.entSpecialist' => 'أخصائي أنف وأذن وحنجرة',
+			'specializations.gynecologist' => 'أخصائي نساء وتوليد',
+			'specializations.pulmonologist' => 'أخصائي صدر',
+			'specializations.gastroenterologist' => 'أخصائي جهاز هضمي',
+			'specializations.endocrinologist' => 'أخصائي غدد صماء',
+			'specializations.rheumatologist' => 'أخصائي روماتيزم',
+			'specializations.nephrologist' => 'أخصائي كلى',
+			'specializations.oncologist' => 'أخصائي أورام',
+			'specializations.hematologist' => 'أخصائي دم',
+			'specializations.allergist' => 'أخصائي حساسية',
+			'specializations.radiologist' => 'أخصائي أشعة',
+			'specializations.anesthesiologist' => 'أخصائي تخدير',
+			'specializations.surgeon' => 'جراح',
+			'specializations.plasticSurgeon' => 'جراح تجميل',
 			'onboarding.pages.0.title' => 'ابحث عن أطباء موثوقين',
 			'onboarding.pages.0.description' => 'ابحث بالاسم أو التخصص لتجد الدكتور المناسب لك.',
 			'onboarding.pages.1.title' => 'اختر أفضل الأطباء',
@@ -910,7 +968,7 @@ extension on TranslationsAr {
 			'favorite.tapHeartHint' => 'اضغط أيقونة القلب على أي دكتور لإضافته هنا',
 			'favorite.doctorRemoved' => ({required Object doctorName}) => 'تم حذف ${doctorName} من المفضلة',
 			'favorite.doctorAdded' => ({required Object doctorName}) => 'تم إضافة ${doctorName} إلى المفضلة',
-			'appointment.successTitle' => 'شكرًا ليك !',
+			'appointment.successTitle' => 'شكرًا لك!',
 			'appointment.successSubtitle' => 'تم تأكيد حجزك بنجاح',
 			'appointment.successMessage' => ({required Object doctorName, required Object date, required Object time}) => 'لقد حجزت موعدًا مع ${doctorName} يوم ${date} الساعة ${time}',
 			'appointment.doneBtn' => 'تم',

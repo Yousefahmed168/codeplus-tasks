@@ -39,6 +39,8 @@ dependencies:
   flutter_debouncer: ^2.1.1
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   flutter_bloc: ^9.1.1
   flutter_screenutil: ^5.9.3
   flutter_svg: ^2.3.0

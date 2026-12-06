@@ -47,6 +47,32 @@
     "notProvided": "Not provided",
     "amount": "\\$$amount"
   },
+  "specializations": {
+    "cardiologist": "Cardiologist",
+    "dermatologist": "Dermatologist",
+    "pediatrician": "Pediatrician",
+    "orthopedist": "Orthopedist",
+    "neurologist": "Neurologist",
+    "ophthalmologist": "Ophthalmologist",
+    "dentist": "Dentist",
+    "generalPractitioner": "General Practitioner",
+    "psychiatrist": "Psychiatrist",
+    "urologist": "Urologist",
+    "entSpecialist": "ENT Specialist",
+    "gynecologist": "Gynecologist",
+    "pulmonologist": "Pulmonologist",
+    "gastroenterologist": "Gastroenterologist",
+    "endocrinologist": "Endocrinologist",
+    "rheumatologist": "Rheumatologist",
+    "nephrologist": "Nephrologist",
+    "oncologist": "Oncologist",
+    "hematologist": "Hematologist",
+    "allergist": "Allergist",
+    "radiologist": "Radiologist",
+    "anesthesiologist": "Anesthesiologist",
+    "surgeon": "Surgeon",
+    "plasticSurgeon": "Plastic Surgeon"
+  },
   "onboarding": {
     "pages": [
       {
@@ -162,7 +188,7 @@
     "doctorAdded": "$doctorName added to favorites"
   },
   "appointment": {
-    "successTitle": "Thank You !",
+    "successTitle": "Thank You!",
     "successSubtitle": "Your Appointment Successful",
     "successMessage": "You booked an appointment with $doctorName on $date, at $time",
     "doneBtn": "Done",

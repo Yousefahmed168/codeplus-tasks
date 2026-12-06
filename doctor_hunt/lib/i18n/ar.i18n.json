@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "دكتور هانت",
+    "appName": "Doctor Hunt",
     "email": "البريد الإلكتروني",
     "password": "كلمة السر",
     "google": "جوجل",
@@ -46,6 +46,32 @@
     },
     "notProvided": "غير مسجل",
     "amount": "\\$$amount"
+  },
+  "specializations": {
+    "cardiologist": "أخصائي قلب",
+    "dermatologist": "أخصائي جلدية",
+    "pediatrician": "أخصائي أطفال",
+    "orthopedist": "أخصائي عظام",
+    "neurologist": "أخصائي أعصاب",
+    "ophthalmologist": "أخصائي عيون",
+    "dentist": "أخصائي أسنان",
+    "generalPractitioner": "طبيب عام",
+    "psychiatrist": "أخصائي نفسية",
+    "urologist": "أخصائي مسالك بولية",
+    "entSpecialist": "أخصائي أنف وأذن وحنجرة",
+    "gynecologist": "أخصائي نساء وتوليد",
+    "pulmonologist": "أخصائي صدر",
+    "gastroenterologist": "أخصائي جهاز هضمي",
+    "endocrinologist": "أخصائي غدد صماء",
+    "rheumatologist": "أخصائي روماتيزم",
+    "nephrologist": "أخصائي كلى",
+    "oncologist": "أخصائي أورام",
+    "hematologist": "أخصائي دم",
+    "allergist": "أخصائي حساسية",
+    "radiologist": "أخصائي أشعة",
+    "anesthesiologist": "أخصائي تخدير",
+    "surgeon": "جراح",
+    "plasticSurgeon": "جراح تجميل"
   },
   "onboarding": {
     "pages": [
@@ -162,7 +188,7 @@
     "doctorAdded": "تم إضافة $doctorName إلى المفضلة"
   },
   "appointment": {
-    "successTitle": "شكرًا ليك !",
+    "successTitle": "شكرًا لك!",
     "successSubtitle": "تم تأكيد حجزك بنجاح",
     "successMessage": "لقد حجزت موعدًا مع $doctorName يوم $date الساعة $time",
     "doneBtn": "تم",

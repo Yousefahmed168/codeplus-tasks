@@ -1,3 +1,4 @@
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/enums/doctor_sort.dart';
 import '../../../../core/models/doctor.dart';
 import '../../../../core/utils/doctor_sorting.dart';
@@ -339,7 +340,7 @@ class _FindDoctorScreenState extends State<FindDoctorScreen> {
                   Text(doctor.name ?? '', style: context.bold16.textPrimary),
                   2.verticalSpace,
                   Text(
-                    doctor.specialization ?? '',
+                    specialtyLabel(doctor.specialization),
                     style: context.regular14.primary,
                   ),
                   6.verticalSpace,

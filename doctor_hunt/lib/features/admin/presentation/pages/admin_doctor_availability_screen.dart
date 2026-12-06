@@ -1,5 +1,6 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -117,9 +118,9 @@ class _AdminDoctorAvailabilityScreenState
 
   /// Specialty and clinic location, falling back to a single placeholder.
   String _doctorSubtitle() {
-    final specialty = widget.doctor.specialization?.trim();
+    final specialty = specialtyLabel(widget.doctor.specialization);
     final parts = [
-      if (specialty != null && specialty.isNotEmpty) specialty,
+      if (specialty.isNotEmpty) specialty,
       if (_clinicLocation.isNotEmpty) _clinicLocation,
     ];
     return parts.isEmpty ? t.common.notProvided : parts.join(' • ');

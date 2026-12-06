@@ -40,6 +40,7 @@ class MyIcons {
   static const IconData checkCircleRounded = Icons.check_circle_rounded;
   static const IconData checkRounded = Icons.check_rounded;
   static const IconData chevronRightRounded = Icons.chevron_right_rounded;
+  static const IconData chevronLeftRounded = Icons.chevron_left_rounded;
   static const IconData circle = Icons.circle;
   static const IconData closeRounded = Icons.close_rounded;
   static const IconData editOutlined = Icons.edit_outlined;
