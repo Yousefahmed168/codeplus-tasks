@@ -331,15 +331,14 @@ class _ProfileHeader extends StatelessWidget {
         children: [
           Row(
             children: [
-              if (isTab)
-                SizedBox(width: 40.w)
-              else
-                const CustomBackButton(),
+              if (isTab) SizedBox(width: 40.w) else const CustomBackButton(),
               Expanded(
                 child: Text(
                   t.patientProfile.title,
                   textAlign: TextAlign.center,
-                  style: context.bold18.copyWith(color: AppColors.textOnPrimary),
+                  style: context.bold18.copyWith(
+                    color: AppColors.textOnPrimary,
+                  ),
                 ),
               ),
               if (isTab)
@@ -462,17 +461,14 @@ class _ProfileBottomBar extends StatelessWidget {
           ],
         ),
       ),
-      child: SafeArea(
-        top: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 560),
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
-              child: MainButton(
-                text: isSaving ? t.common.loading : t.common.continueBtn,
-                onPressed: onSave,
-              ),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 560),
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(20.w, 16.h, 20.w, 16.h),
+            child: MainButton(
+              text: isSaving ? t.common.loading : t.common.continueBtn,
+              onPressed: onSave,
             ),
           ),
         ),

@@ -14,11 +14,11 @@
       },
       "oauth_client": [
         {
-          "client_id": "558973694644-ommk968u6ek4j1kjaq9eoak2f9uh8phg.apps.googleusercontent.com",
+          "client_id": "558973694644-lmsnsv17lfg84tcl2dab2s72d8tggq46.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.example.doctor_hunt",
-            "certificate_hash": "6a147ba5398f6e28ae4e9f3a988589e6db49a90f"
+            "certificate_hash": "9e4466ca872baffd4b6e368b9f06c47a2b78a9e7"
           }
         },
         {

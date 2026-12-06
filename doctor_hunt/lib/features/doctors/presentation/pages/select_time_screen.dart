@@ -58,49 +58,14 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
       orElse: () => _availableDates.first,
     );
 
-    final doctorUid = widget.doctor.uid;
-    final isSignedIn = sl<AuthRepository>().isSignedIn;
-    if (isSignedIn && doctorUid != null && doctorUid.isNotEmpty) {
-      _bookedSlotsSubscription = sl<AppointmentRepository>()
-          .watchBookedSlots(doctorUid)
-          .listen(
-            (ids) {
-              if (!mounted) return;
-              final date = _selectedDate;
-              final slot = _selectedTime;
-              final lostSelection =
-                  date != null &&
-                  slot != null &&
-                  !_isSlotBooked(date, slot) &&
-                  ids.contains(
-                    BookingSlots.bookingDocId(
-                      doctorId: doctorUid,
-                      date: date,
-                      timeSlot: slot,
-                    ),
-                  );
-              setState(() {
-                _bookedSlotIds = ids;
-                if (lostSelection) _selectedTime = null;
-              });
-              if (lostSelection) {
-                SnackBarHelper.showWarning(
-                  context,
-                  t.selectTime.slotJustBooked,
-                );
-              }
-            },
-            onError: (Object error) {
-              debugPrint('SelectTimeScreen: booked slots stream error: $error');
-            },
-          );
-    }
+    _startWatchingBookedSlots();
 
     sl<ClinicRepository>().getCentralClinicLocation().then((loc) {
       if (mounted) setState(() => _clinicLocation = loc);
     });
 
     final uid = sl<AuthRepository>().currentUserId;
+    final doctorUid = widget.doctor.uid;
     if (uid != null && doctorUid != null) {
       sl<FavoriteRepository>()
           .isFavorited(patientUid: uid, doctorUid: doctorUid)
@@ -112,8 +77,90 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
 
   @override
   void dispose() {
-    _bookedSlotsSubscription?.cancel();
+    _stopWatchingBookedSlots();
     super.dispose();
+  }
+
+  /// Live reservation feed for the doctor's bookable slots.
+  ///
+  /// Safe to call repeatedly: an existing subscription is cancelled first.
+  void _startWatchingBookedSlots() {
+    final doctorUid = widget.doctor.uid;
+    if (!sl<AuthRepository>().isSignedIn ||
+        doctorUid == null ||
+        doctorUid.isEmpty) {
+      return;
+    }
+
+    _stopWatchingBookedSlots();
+    _bookedSlotsSubscription = sl<AppointmentRepository>()
+        .watchBookedSlots(doctorUid)
+        .listen(
+          (ids) => _onBookedSlots(doctorUid, ids),
+          onError: _onBookedSlotsError,
+        );
+  }
+
+  void _stopWatchingBookedSlots() {
+    _bookedSlotsSubscription?.cancel();
+    _bookedSlotsSubscription = null;
+  }
+
+  void _onBookedSlots(String doctorUid, Set<String> ids) {
+    if (!mounted) return;
+    final date = _selectedDate;
+    final slot = _selectedTime;
+    final lostSelection =
+        date != null &&
+        slot != null &&
+        !_isSlotBooked(date, slot) &&
+        ids.contains(
+          BookingSlots.bookingDocId(
+            doctorId: doctorUid,
+            date: date,
+            timeSlot: slot,
+          ),
+        );
+    setState(() {
+      _bookedSlotIds = ids;
+      if (lostSelection) _selectedTime = null;
+    });
+    if (lostSelection) {
+      SnackBarHelper.showWarning(context, t.selectTime.slotJustBooked);
+    }
+  }
+
+  void _onBookedSlotsError(Object error, StackTrace stackTrace) {
+    debugPrint(
+      'SelectTimeScreen: booked slots stream error '
+      '(${error.runtimeType}): $error',
+    );
+    debugPrintStack(stackTrace: stackTrace);
+  }
+
+  /// Opens the review step and pauses the reservation feed while it is open.
+  ///
+  /// The booking being created would otherwise arrive on this stream and look
+  /// like another patient taking the slot, which cleared the selection and
+  /// showed a false "just booked" warning over the success dialog.
+  Future<void> _openReview() async {
+    if (!sl<AuthRepository>().isSignedIn) {
+      SnackBarHelper.showWarning(context, t.common.loginRequired);
+      return;
+    }
+
+    _stopWatchingBookedSlots();
+    await context.push(
+      AppRoutes.reviewAppointment,
+      extra: BookingDraft(
+        doctor: widget.doctor,
+        date: _selectedDate!,
+        timeSlot: _selectedTime!,
+        clinicLocation: _clinicLocation,
+      ),
+    );
+    if (!mounted) return;
+    _startWatchingBookedSlots();
   }
 
   /// The next bookable dates, limited to the doctor's working days.
@@ -374,24 +421,7 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
                           ? AppColors.primary
                           : AppColors.textSecondary,
                       onPressed: _selectedTime != null
-                          ? () {
-                              if (!sl<AuthRepository>().isSignedIn) {
-                                SnackBarHelper.showWarning(
-                                  context,
-                                  t.common.loginRequired,
-                                );
-                                return;
-                              }
-                              context.push(
-                                AppRoutes.reviewAppointment,
-                                extra: BookingDraft(
-                                  doctor: widget.doctor,
-                                  date: _selectedDate!,
-                                  timeSlot: _selectedTime!,
-                                  clinicLocation: _clinicLocation,
-                                ),
-                              );
-                            }
+                          ? _openReview
                           : null,
                     ),
                   ] else ...[

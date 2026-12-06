@@ -12,7 +12,32 @@ class AuthService {
 
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  /// OAuth client ids issued for this Firebase project
+  /// (`android/app/google-services.json`).
+  ///
+  /// Android has no native OAuth client for Firebase Auth: it must use the
+  /// **Web** client id as `serverClientId` so Google returns an `idToken`.
+  /// The Web build needs that same id as `clientId` and rejects
+  /// `serverClientId`, while iOS uses its own client id.
+  static const String _webClientId =
+      '558973694644-rf945o1k1f1itg57miu3v7qmjb5gfdhi.apps.googleusercontent.com';
+  static const String _iosClientId =
+      '558973694644-fuv64lolkad9l5cn2m04775pmcjljqgf.apps.googleusercontent.com';
+
+  /// Created lazily: the web plugin asserts a Google client id during
+  /// construction, so the app must boot without touching it.
+  late final GoogleSignIn _googleSignIn = _buildGoogleSignIn();
+
+  static GoogleSignIn _buildGoogleSignIn() {
+    if (kIsWeb) return GoogleSignIn(clientId: _webClientId);
+    if (defaultTargetPlatform == TargetPlatform.iOS) {
+      return GoogleSignIn(
+        clientId: _iosClientId,
+        serverClientId: _webClientId,
+      );
+    }
+    return GoogleSignIn(serverClientId: _webClientId);
+  }
 
   static const String patientsCollection = 'patients';
   static const String doctorsCollection = 'doctors';

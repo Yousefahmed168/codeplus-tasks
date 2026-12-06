@@ -32,6 +32,7 @@ import '../../features/auth/presentation/pages/change_password_screen.dart';
 import '../../features/admin/presentation/pages/admin_appointment_details_screen.dart';
 import '../../core/di/service_locator.dart';
 import 'route_error_screen.dart';
+import 'extra_codec.dart';
 import 'route_guard.dart';
 import 'session_controller.dart';
 
@@ -73,6 +74,9 @@ class AppRoutes {
 final GoRouter appRouter = GoRouter(
   initialLocation: AppRoutes.splash,
   debugLogDiagnostics: true,
+  // Keep typed `extra` payloads (Doctor, BookingDraft, appointment maps)
+  // alive when GoRouter serializes route state for web history / restoration.
+  extraCodec: const AppExtraCodec(),
   refreshListenable: sl<SessionController>(),
   redirect: (context, state) {
     final session = sl<SessionController>();
