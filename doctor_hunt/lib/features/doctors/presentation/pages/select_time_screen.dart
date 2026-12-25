@@ -25,6 +25,9 @@ import '../../../../core/models/doctor.dart';
 import '../../../../i18n/strings.g.dart';
 import '../../../../core/utils/snack_bar_helper.dart';
 import '../../../../core/utils/app_images.dart';
+import '../widgets/date_selector_strip.dart';
+import '../widgets/no_slots_view.dart';
+import '../widgets/time_slot_group.dart';
 
 class SelectTimeScreen extends StatefulWidget {
   const SelectTimeScreen({super.key, required this.doctor});
@@ -236,6 +239,43 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
     return '${DateFormat('EEEE').format(date)}, ${formatter.format(date)}';
   }
 
+  List<DateOption> _buildDateOptions() => [
+    for (final date in _availableDates)
+      DateOption(
+        date: date,
+        label: _getDateLabel(date),
+        slotsCount: _slotsForDate(date).length,
+      ),
+  ];
+
+  void _selectTime(String time) => setState(() => _selectedTime = time);
+
+  void _selectDate(DateOption option) {
+    setState(() {
+      _selectedDate = option.date;
+      _selectedTime = null;
+    });
+  }
+
+  Widget _buildNoSlotsView(BuildContext context) {
+    final selected = _selectedDate;
+    final next = selected == null ? null : _nextAvailableDate(selected);
+
+    return NoSlotsView(
+      nextLabel: next == null ? null : _getDateLabel(next),
+      onNext: next == null
+          ? null
+          : () => setState(() {
+              _selectedDate = next;
+              _selectedTime = null;
+            }),
+      onContactClinic: () => showMyDialog(
+        context,
+        t.selectTime.clinicLocationLabel(location: _clinicLocation),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     var scaffold = Scaffold(
@@ -278,71 +318,10 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
           ),
 
           // Horizontal Date List
-          SizedBox(
-            height: 80.h,
-            child: ListView.separated(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              scrollDirection: Axis.horizontal,
-              itemCount: _availableDates.length,
-              separatorBuilder: (context, index) => 12.horizontalSpace,
-              itemBuilder: (context, index) {
-                final date = _availableDates[index];
-                final isSelected = date == _selectedDate;
-                final slotsCount = _slotsForDate(date).length;
-
-                return GestureDetector(
-                  onTap: () {
-                    setState(() {
-                      _selectedDate = date;
-                      _selectedTime = null; // reset time
-                    });
-                  },
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 16.w,
-                      vertical: 12.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: isSelected ? AppColors.primary : AppColors.surface,
-                      borderRadius: BorderRadius.circular(8.r),
-                      border: isSelected
-                          ? null
-                          : Border.all(color: AppColors.textSecondary),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: AppColors.primary.withValues(alpha: 0.3),
-                                blurRadius: 8.r,
-                                offset: const Offset(0, 4),
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Text(
-                          _getDateLabel(date),
-                          style: isSelected
-                              ? context.bold16.textOnPrimary
-                              : context.bold16.textPrimary,
-                        ),
-                        4.verticalSpace,
-                        Text(
-                          slotsCount == 0
-                              ? t.selectTime.noSlotsAvailable
-                              : t.selectTime.slotsAvailable(count: slotsCount),
-                          style: isSelected
-                              ? context.regular12.textOnPrimary
-                              : context.regular12.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
+          DateSelectorStrip(
+            options: _buildDateOptions(),
+            selectedDate: _selectedDate,
+            onSelected: _selectDate,
           ),
 
           32.verticalSpace,
@@ -364,55 +343,24 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
 
                   if (_selectedDate != null &&
                       _slotsForDate(_selectedDate!).isNotEmpty) ...[
-                    // Afternoon
-                    if (_afternoonSlotsFor(_selectedDate!).isNotEmpty) ...[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          t.selectTime.afternoonSlots(
-                            count: _afternoonSlotsFor(_selectedDate!).length,
-                          ),
-                          style: context.bold18.textPrimary,
+                    if (_afternoonSlotsFor(_selectedDate!).isNotEmpty)
+                      TimeSlotGroup(
+                        title: t.selectTime.afternoonSlots(
+                          count: _afternoonSlotsFor(_selectedDate!).length,
                         ),
+                        slots: _afternoonSlotsFor(_selectedDate!),
+                        selectedTime: _selectedTime,
+                        onSelected: _selectTime,
                       ),
-                      16.verticalSpace,
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Wrap(
-                          spacing: 12.w,
-                          runSpacing: 12.h,
-                          children: _afternoonSlotsFor(
-                            _selectedDate!,
-                          ).map((time) => _buildTimeSlot(time)).toList(),
+                    if (_eveningSlotsFor(_selectedDate!).isNotEmpty)
+                      TimeSlotGroup(
+                        title: t.selectTime.eveningSlots(
+                          count: _eveningSlotsFor(_selectedDate!).length,
                         ),
+                        slots: _eveningSlotsFor(_selectedDate!),
+                        selectedTime: _selectedTime,
+                        onSelected: _selectTime,
                       ),
-                      32.verticalSpace,
-                    ],
-
-                    // Evening
-                    if (_eveningSlotsFor(_selectedDate!).isNotEmpty) ...[
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Text(
-                          t.selectTime.eveningSlots(
-                            count: _eveningSlotsFor(_selectedDate!).length,
-                          ),
-                          style: context.bold18.textPrimary,
-                        ),
-                      ),
-                      16.verticalSpace,
-                      Align(
-                        alignment: Alignment.centerLeft,
-                        child: Wrap(
-                          spacing: 12.w,
-                          runSpacing: 12.h,
-                          children: _eveningSlotsFor(
-                            _selectedDate!,
-                          ).map((time) => _buildTimeSlot(time)).toList(),
-                        ),
-                      ),
-                      32.verticalSpace,
-                    ],
 
                     // Proceed to the Review step (step 3 of 4).
                     MainButton(
@@ -420,59 +368,10 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
                       bgColor: _selectedTime != null
                           ? AppColors.primary
                           : AppColors.textSecondary,
-                      onPressed: _selectedTime != null
-                          ? _openReview
-                          : null,
+                      onPressed: _selectedTime != null ? _openReview : null,
                     ),
-                  ] else ...[
-                    // Empty state — the selected day has no bookable slots left.
-                    40.verticalSpace,
-                    Text(
-                      t.selectTime.noSlotsAvailable,
-                      style: context.regular14.textSecondary,
-                    ),
-                    24.verticalSpace,
-                    Builder(
-                      builder: (context) {
-                        final next = _selectedDate == null
-                            ? null
-                            : _nextAvailableDate(_selectedDate!);
-                        return MainButton(
-                          text: next == null
-                              ? t.selectTime.noUpcomingDates
-                              : t.selectTime.nextAvailabilityOn(
-                                  date: _getDateLabel(next),
-                                ),
-                          onPressed: next == null
-                              ? null
-                              : () => setState(() {
-                                  _selectedDate = next;
-                                  _selectedTime = null;
-                                }),
-                          bgColor: AppColors.primary,
-                          textColor: AppColors.textOnPrimary,
-                        );
-                      },
-                    ),
-                    24.verticalSpace,
-                    Text(
-                      t.selectTime.or,
-                      style: context.regular14.textSecondary,
-                    ),
-                    24.verticalSpace,
-                    MainButton(
-                      text: t.selectTime.contactClinic,
-                      onPressed: () => showMyDialog(
-                        context,
-                        t.selectTime.clinicLocationLabel(
-                          location: _clinicLocation,
-                        ),
-                      ),
-                      bgColor: AppColors.surface,
-                      textColor: AppColors.primary,
-                      borderColor: AppColors.textHint,
-                    ),
-                  ],
+                  ] else
+                    _buildNoSlotsView(context),
                   100.verticalSpace, // extra scroll padding
                 ],
               ),
@@ -482,32 +381,5 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
       ),
     );
     return AppBackground(child: scaffold);
-  }
-
-  Widget _buildTimeSlot(String time) {
-    final isSelected = time == _selectedTime;
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          _selectedTime = time;
-        });
-      },
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-        padding: EdgeInsets.symmetric(horizontal: 20.w, vertical: 12.h),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.primary
-              : AppColors.primary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(8.r),
-        ),
-        child: Text(
-          time,
-          style: isSelected
-              ? context.bold14.textOnPrimary
-              : context.bold14.primary,
-        ),
-      ),
-    );
   }
 }
