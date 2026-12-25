@@ -1,18 +1,20 @@
-import '../../../auth/presentation/widgets/logout_dialog.dart'
-    show LogoutDialog;
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:package_info_plus/package_info_plus.dart';
+
+import '../../../../core/constants/my_icons.dart';
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../../auth/data/repositories/auth_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/string_utils.dart';
 import '../../../../core/widgets/language_picker_dialog.dart';
 import '../../../../i18n/strings.g.dart';
-import '../../../../core/constants/my_icons.dart';
+import '../../../auth/data/repositories/auth_repository.dart';
+import '../../../auth/presentation/widgets/logout_dialog.dart' show LogoutDialog;
+import '../widgets/admin_settings_profile_card.dart';
+import '../widgets/admin_settings_rows.dart';
+import '../widgets/app_version_text.dart';
 
 class AdminSettingsScreen extends StatefulWidget {
   const AdminSettingsScreen({super.key});
@@ -46,33 +48,16 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           4.horizontalSpace,
           Padding(
             padding: EdgeInsets.only(right: 12.w),
-            child: Container(
-              width: 32.r,
-              height: 32.r,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: AppColors.primary.withValues(alpha: 0.2),
-                image:
-                    user.currentUserPhotoUrl != null &&
-                        user.currentUserPhotoUrl!.isNotEmpty
-                    ? DecorationImage(
-                        image: NetworkImage(user.currentUserPhotoUrl!),
-                        fit: BoxFit.cover,
-                      )
-                    : null,
+            child: AdminProfileAvatar(
+              size: 32.r,
+              photoUrl: user.currentUserPhotoUrl,
+              backgroundAlpha: 0.2,
+              fallback: Text(
+                initials,
+                style: context.semiBold12.copyWith(
+                  color: AppColors.textOnPrimary,
+                ),
               ),
-              child:
-                  user.currentUserPhotoUrl == null ||
-                      user.currentUserPhotoUrl!.isEmpty
-                  ? Center(
-                      child: Text(
-                        initials,
-                        style: context.semiBold12.copyWith(
-                          color: AppColors.textOnPrimary,
-                        ),
-                      ),
-                    )
-                  : null,
             ),
           ),
         ],
@@ -81,67 +66,15 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
         padding: EdgeInsets.all(16.r),
         children: [
           // Admin profile card
-          Container(
-            padding: EdgeInsets.all(16.r),
-            decoration: BoxDecoration(
-              color: AppColors.surface,
-              borderRadius: BorderRadius.circular(16.r),
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.textPrimary.withValues(alpha: 0.05),
-                  blurRadius: 10.r,
-                  offset: Offset(0, 2.h),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 48.r,
-                  height: 48.r,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    image:
-                        user.currentUserPhotoUrl != null &&
-                            user.currentUserPhotoUrl!.isNotEmpty
-                        ? DecorationImage(
-                            image: NetworkImage(user.currentUserPhotoUrl!),
-                            fit: BoxFit.cover,
-                          )
-                        : null,
-                  ),
-                  child:
-                      user.currentUserPhotoUrl == null ||
-                          user.currentUserPhotoUrl!.isEmpty
-                      ? Icon(
-                          MyIcons.person,
-                          color: AppColors.primary,
-                          size: 24.r,
-                        )
-                      : null,
-                ),
-                12.horizontalSpace,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(displayName, style: context.semiBold16.textPrimary),
-                      2.verticalSpace,
-                      Text(
-                        email.isEmpty ? t.common.notProvided : email,
-                        style: context.regular12.textSecondary,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+          AdminSettingsProfileCard(
+            displayName: displayName,
+            email: email.isEmpty ? t.common.notProvided : email,
+            photoUrl: user.currentUserPhotoUrl,
           ),
           20.verticalSpace,
 
           // Admin Profile
-          _buildNavRow(
+          AdminSettingsNavRow(
             icon: MyIcons.personOutline,
             title: t.admin.settings.adminProfile,
             subtitle: t.admin.settings.adminProfileDesc,
@@ -150,7 +83,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           12.verticalSpace,
 
           // Change Password
-          _buildNavRow(
+          AdminSettingsNavRow(
             icon: MyIcons.lockOutline,
             title: t.admin.settings.changePassword,
             subtitle: t.admin.settings.changePasswordDesc,
@@ -159,7 +92,7 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           12.verticalSpace,
 
           // Language
-          _buildNavRow(
+          AdminSettingsNavRow(
             icon: MyIcons.language,
             title: t.common.language,
             subtitle: LanguagePickerDialog.currentLabel(),
@@ -168,11 +101,11 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           12.verticalSpace,
 
           // App Information
-          _buildInfoRow(
+          AdminSettingsInfoRow(
             icon: MyIcons.infoOutline,
             title: t.admin.settings.appInformation,
             subtitle: t.admin.settings.appVersion,
-            trailing: const _AppVersionText(),
+            trailing: const AppVersionText(),
           ),
           24.verticalSpace,
 
@@ -205,137 +138,6 @@ class _AdminSettingsScreenState extends State<AdminSettingsScreen> {
           32.verticalSpace,
         ],
       ),
-    );
-  }
-
-  Widget _buildNavRow({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    required VoidCallback onTap,
-  }) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        padding: EdgeInsets.all(16.r),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(16.r),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.textPrimary.withValues(alpha: 0.05),
-              blurRadius: 10.r,
-              offset: Offset(0, 2.h),
-            ),
-          ],
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40.r,
-              height: 40.r,
-              decoration: BoxDecoration(
-                color: AppColors.primary.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(10.r),
-              ),
-              child: Icon(icon, color: AppColors.primary, size: 22.r),
-            ),
-            12.horizontalSpace,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: context.semiBold14.textPrimary),
-                  2.verticalSpace,
-                  Text(subtitle, style: context.regular12.textSecondary),
-                ],
-              ),
-            ),
-            Icon(
-              MyIcons.chevronRightRounded,
-              color: AppColors.textHint,
-              size: 24.r,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoRow({
-    required IconData icon,
-    required String title,
-    required String subtitle,
-    Widget? trailing,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(16.r),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.textPrimary.withValues(alpha: 0.05),
-            blurRadius: 10.r,
-            offset: Offset(0, 2.h),
-          ),
-        ],
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40.r,
-            height: 40.r,
-            decoration: BoxDecoration(
-              color: AppColors.primary.withValues(alpha: 0.1),
-              borderRadius: BorderRadius.circular(10.r),
-            ),
-            child: Icon(icon, color: AppColors.primary, size: 22.r),
-          ),
-          12.horizontalSpace,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: context.semiBold14.textPrimary),
-                2.verticalSpace,
-                Text(subtitle, style: context.regular12.textSecondary),
-              ],
-            ),
-          ),
-          ?trailing,
-        ],
-      ),
-    );
-  }
-}
-
-/// Reads the real bundle version instead of a hardcoded literal.
-class _AppVersionText extends StatefulWidget {
-  const _AppVersionText();
-
-  @override
-  State<_AppVersionText> createState() => _AppVersionTextState();
-}
-
-class _AppVersionTextState extends State<_AppVersionText> {
-  late final Future<String> _version = _load();
-
-  Future<String> _load() async {
-    try {
-      final info = await PackageInfo.fromPlatform();
-      return 'v${info.version}+${info.buildNumber}';
-    } catch (_) {
-      return '';
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FutureBuilder<String>(
-      future: _version,
-      builder: (context, snapshot) =>
-          Text(snapshot.data ?? '', style: context.regular12.textSecondary),
     );
   }
 }

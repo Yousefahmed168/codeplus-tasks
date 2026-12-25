@@ -1,19 +1,20 @@
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
-import '../../../../core/constants/specializations.dart';
-import '../../../../core/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../core/di/service_locator.dart';
+import '../../../../core/models/doctor.dart';
 import '../../../../core/routes/app_routes.dart';
-import '../../data/repositories/admin_repository.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
-import '../../../../core/models/doctor.dart';
-import '../../../../i18n/strings.g.dart';
 import '../../../../core/utils/snack_bar_helper.dart';
+import '../../../../core/widgets/custom_back_button.dart';
 import '../../../../core/widgets/main_button.dart';
-import '../../../../core/constants/my_icons.dart';
+import '../../../../i18n/strings.g.dart';
+import '../../data/repositories/admin_repository.dart';
+import '../widgets/admin_doctor_confirm_dialogs.dart';
+import '../widgets/admin_doctor_header.dart';
+import '../widgets/admin_doctor_info_section.dart';
 
 class AdminDoctorDetailsScreen extends StatefulWidget {
   final Doctor doctor;
@@ -40,38 +41,7 @@ class _AdminDoctorDetailsScreenState extends State<AdminDoctorDetailsScreen> {
     if (uid == null) return;
     final willActivate = !_doctor.isActive;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        title: Text(t.admin.doctors.statusConfirmTitle),
-        content: Text(
-          (willActivate
-                  ? t.admin.doctors.activateConfirm
-                  : t.admin.doctors.deactivateConfirm)
-              .replaceAll('@name', _doctor.name ?? ''),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(t.common.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              willActivate
-                  ? t.admin.doctors.activate
-                  : t.admin.doctors.deactivate,
-              style: context.semiBold14.copyWith(
-                color: willActivate ? AppColors.success : AppColors.error,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await showToggleDoctorStatusDialog(context, _doctor);
 
     if (confirmed != true || !mounted) return;
     try {
@@ -95,31 +65,7 @@ class _AdminDoctorDetailsScreenState extends State<AdminDoctorDetailsScreen> {
     final uid = _doctor.uid;
     if (uid == null || _isDeleting) return;
 
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16.r),
-        ),
-        title: Text(t.admin.doctors.deleteConfirmTitle),
-        content: Text(
-          t.admin.doctors.deleteConfirm.replaceAll('@name', _doctor.name ?? ''),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(t.common.cancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              t.common.delete,
-              style: context.semiBold14.copyWith(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
+    final confirmed = await showDeleteDoctorDialog(context, _doctor);
 
     if (confirmed != true || !mounted) return;
 
@@ -163,73 +109,12 @@ class _AdminDoctorDetailsScreenState extends State<AdminDoctorDetailsScreen> {
         padding: EdgeInsets.all(20.r),
         child: Column(
           children: [
-            // Doctor photo
-            Center(
-              child: Container(
-                width: 100.r,
-                height: 100.r,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.primary.withValues(alpha: 0.1),
-                  image:
-                      _doctor.imageUrl != null && _doctor.imageUrl!.isNotEmpty
-                      ? DecorationImage(
-                          image: CachedNetworkImageProvider(_doctor.imageUrl!),
-                          fit: BoxFit.cover,
-                        )
-                      : null,
-                ),
-                child: _doctor.imageUrl == null || _doctor.imageUrl!.isEmpty
-                    ? Icon(MyIcons.person, color: AppColors.primary, size: 48.r)
-                    : null,
-              ),
-            ),
-            16.verticalSpace,
-
-            // Doctor Name
-            Text(_doctor.name ?? '', style: context.bold20.textPrimary),
-            8.verticalSpace,
-
-            // Active status pill
-            Container(
-              padding: EdgeInsets.symmetric(horizontal: 12.w, vertical: 4.h),
-              decoration: BoxDecoration(
-                color: _doctor.isActive
-                    ? AppColors.success.withValues(alpha: 0.1)
-                    : AppColors.error.withValues(alpha: 0.1),
-                borderRadius: BorderRadius.circular(20.r),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 6.r,
-                    height: 6.r,
-                    decoration: BoxDecoration(
-                      color: _doctor.isActive
-                          ? AppColors.success
-                          : AppColors.error,
-                      shape: BoxShape.circle,
-                    ),
-                  ),
-                  6.horizontalSpace,
-                  Text(
-                    _doctor.isActive
-                        ? t.admin.doctors.active
-                        : t.admin.doctorDetails.inactive,
-                    style: context.semiBold12.copyWith(
-                      color: _doctor.isActive
-                          ? AppColors.success
-                          : AppColors.error,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            // Doctor photo, name and active status pill
+            AdminDoctorHeader(doctor: _doctor),
             24.verticalSpace,
 
             // Info section
-            _buildInfoSection(),
+            AdminDoctorInfoSection(doctor: _doctor),
             32.verticalSpace,
 
             // Edit Doctor button
@@ -283,84 +168,6 @@ class _AdminDoctorDetailsScreenState extends State<AdminDoctorDetailsScreen> {
           ],
         ),
       ),
-    );
-  }
-
-  Widget _buildInfoSection() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.all(16.r),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(16.r),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.textPrimary.withValues(alpha: 0.05),
-            blurRadius: 10.r,
-            offset: Offset(0, 2.h),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildInfoRow(
-            icon: MyIcons.medicalServicesOutlined,
-            label: t.admin.doctorDetails.specialty,
-            value: specialtyLabel(_doctor.specialization),
-          ),
-          Divider(height: 32.h, color: AppColors.border),
-          _buildInfoRow(
-            icon: MyIcons.starBorder,
-            label: t.doctorDetails.reviews,
-            value: '${_doctor.rating ?? 0.0}',
-          ),
-          Divider(height: 32.h, color: AppColors.border),
-          _buildInfoRow(
-            icon: MyIcons.rateReviewRounded,
-            label: t.admin.doctorDetails.reviewCount,
-            value: '${_doctor.reviewsCount}',
-          ),
-          Divider(height: 32.h, color: AppColors.border),
-          _buildInfoRow(
-            icon: MyIcons.attachMoney,
-            label: t.admin.createDoctor.feeLabel,
-            value: t.common.amount(
-              amount: _doctor.consultationFee.toStringAsFixed(2),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildInfoRow({
-    required IconData icon,
-    required String label,
-    required String value,
-  }) {
-    return Row(
-      children: [
-        Container(
-          padding: EdgeInsets.all(8.r),
-          decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.1),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(icon, color: AppColors.primary, size: 20.r),
-        ),
-        16.horizontalSpace,
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(label, style: context.regular12.textSecondary),
-              4.verticalSpace,
-              Text(value, style: context.semiBold14.textPrimary),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

@@ -1,17 +1,15 @@
-import 'dart:io';
-
-import '../../../../core/constants/specializations.dart';
-import '../../../../core/widgets/custom_dropdown.dart';
-import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 
-import 'package:cached_network_image/cached_network_image.dart';
-import 'package:flutter/material.dart';
+import '../../../../core/constants/my_icons.dart';
+import '../../../../core/constants/specializations.dart';
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
+import '../../../../core/widgets/custom_dropdown.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../i18n/strings.g.dart';
-import '../../../../core/constants/my_icons.dart';
+import 'doctor_form_avatar.dart';
+import 'doctor_form_status_card.dart';
 
 class DoctorFormWidget extends StatelessWidget {
   final GlobalKey<FormState> formKey;
@@ -61,82 +59,20 @@ class DoctorFormWidget extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          //  Avatar (Edit/Create picker)
-          Center(
-            child: GestureDetector(
-              onTap: onPickImage,
-              child: Stack(
-                children: [
-                  Container(
-                    width: 100.r,
-                    height: 100.r,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.primary.withValues(alpha: 0.1),
-                      image: imagePath != null
-                          ? DecorationImage(
-                              image: kIsWeb
-                                  ? NetworkImage(imagePath!) as ImageProvider
-                                  : FileImage(File(imagePath!)),
-                              fit: BoxFit.cover,
-                            )
-                          : (existingImageUrl != null &&
-                                    existingImageUrl!.isNotEmpty
-                                ? DecorationImage(
-                                    image: CachedNetworkImageProvider(
-                                      existingImageUrl!,
-                                    ),
-                                    fit: BoxFit.cover,
-                                  )
-                                : null),
-                    ),
-                    child:
-                        imagePath == null &&
-                            (existingImageUrl == null ||
-                                existingImageUrl!.isEmpty)
-                        ? Icon(
-                            MyIcons.person,
-                            color: AppColors.primary,
-                            size: 40.r,
-                          )
-                        : null,
-                  ),
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      padding: EdgeInsets.all(6.r),
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(
-                        MyIcons.cameraAlt,
-                        color: AppColors.textOnPrimary,
-                        size: 16.r,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          8.verticalSpace,
-          Center(
-            child: TextButton(
-              onPressed: onPickImage,
-              child: Text(
-                _isEditMode
-                    ? t.admin.createDoctor.tapPhotoToChange
-                    : t.admin.createDoctor.addPhoto,
-                style: context.semiBold14.copyWith(color: AppColors.primary),
-              ),
-            ),
+          // Avatar (Edit/Create picker)
+          DoctorFormAvatar(
+            imagePath: imagePath,
+            existingImageUrl: existingImageUrl,
+            isEditMode: _isEditMode,
+            onPickImage: onPickImage,
           ),
           24.verticalSpace,
 
-          //    Name
-          Text(t.admin.createDoctor.nameLabel.toUpperCase(), style: context.semiBold12.textSecondary),
+          // Name
+          Text(
+            t.admin.createDoctor.nameLabel.toUpperCase(),
+            style: context.semiBold12.textSecondary,
+          ),
           8.verticalSpace,
           CustomTextFormField(
             controller: nameCtrl,
@@ -148,15 +84,20 @@ class DoctorFormWidget extends StatelessWidget {
             ),
             validator: (v) {
               if (v == null || v.isEmpty) {
-                return t.common.validation.fieldRequired(field: t.admin.createDoctor.nameLabel);
+                return t.common.validation.fieldRequired(
+                  field: t.admin.createDoctor.nameLabel,
+                );
               }
               return null;
             },
           ),
           16.verticalSpace,
 
-          //    Specialty
-          Text(t.admin.createDoctor.specialtyLabel.toUpperCase(), style: context.semiBold12.textSecondary),
+          // Specialty
+          Text(
+            t.admin.createDoctor.specialtyLabel.toUpperCase(),
+            style: context.semiBold12.textSecondary,
+          ),
           8.verticalSpace,
           CustomDropdown<String>(
             value: selectedSpecialty,
@@ -164,12 +105,16 @@ class DoctorFormWidget extends StatelessWidget {
             items: medicalSpecializations,
             labelBuilder: specialtyLabel,
             onChanged: onSpecialtyChanged,
-            validator: (v) => v == null ? t.admin.createDoctor.specialtyHint : null,
+            validator: (v) =>
+                v == null ? t.admin.createDoctor.specialtyHint : null,
           ),
           16.verticalSpace,
 
-          //    Consultation Fee
-          Text(t.admin.createDoctor.feeLabel.toUpperCase(), style: context.semiBold12.textSecondary),
+          // Consultation Fee
+          Text(
+            t.admin.createDoctor.feeLabel.toUpperCase(),
+            style: context.semiBold12.textSecondary,
+          ),
           8.verticalSpace,
           CustomTextFormField(
             controller: feeCtrl,
@@ -177,7 +122,9 @@ class DoctorFormWidget extends StatelessWidget {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             validator: (v) {
               if (v == null || v.isEmpty) {
-                return t.common.validation.fieldRequired(field: t.admin.createDoctor.feeLabel);
+                return t.common.validation.fieldRequired(
+                  field: t.admin.createDoctor.feeLabel,
+                );
               }
               if (double.tryParse(v) == null) {
                 return t.common.validation.invalidNumber;
@@ -188,59 +135,14 @@ class DoctorFormWidget extends StatelessWidget {
           16.verticalSpace,
 
           if (_isEditMode && isActive != null && onStatusChanged != null) ...[
-            Container(
-              padding: EdgeInsets.all(16.r),
-              decoration: BoxDecoration(
-                color: AppColors.surface,
-                borderRadius: BorderRadius.circular(12.r),
-                border: Border.all(color: AppColors.border),
-              ),
-              child: Row(
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(8.r),
-                    decoration: BoxDecoration(
-                      color: isActive!
-                          ? AppColors.success.withValues(alpha: 0.1)
-                          : AppColors.error.withValues(alpha: 0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      isActive!
-                          ? MyIcons.checkCircleOutline
-                          : MyIcons.cancelOutlined,
-                      color: isActive! ? AppColors.success : AppColors.error,
-                      size: 20.r,
-                    ),
-                  ),
-                  12.horizontalSpace,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          t.admin.createDoctor.statusLabel,
-                          style: context.semiBold14.textPrimary,
-                        ),
-                        Text(
-                          isActive! ? t.admin.createDoctor.statusSubtitle : t.admin.doctorDetails.inactive,
-                          style: context.regular12.textSecondary,
-                        ),
-                      ],
-                    ),
-                  ),
-                  Switch(
-                    value: isActive!,
-                    onChanged: onStatusChanged,
-                    activeThumbColor: AppColors.primary,
-                  ),
-                ],
-              ),
+            DoctorFormStatusCard(
+              isActive: isActive!,
+              onStatusChanged: onStatusChanged!,
             ),
             24.verticalSpace,
           ],
 
-          //    Submit
+          // Submit
           16.verticalSpace,
           MainButton(
             text: isSubmitting ? submittingLabel : submitLabel,

@@ -1,23 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/constants/my_icons.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/style_atoms.dart';
 import '../../../../core/utils/constants.dart';
+import '../../../../core/utils/snack_bar_helper.dart';
 import '../../../../i18n/strings.g.dart';
 import '../../../../core/models/patient_model.dart';
 import '../../../auth/presentation/cubit/patient_profile_cubit.dart';
 import '../../../auth/presentation/cubit/patient_profile_state.dart';
-import '../widgets/patient_profile_bottom_bar.dart';
-import '../widgets/patient_profile_header.dart';
-import '../widgets/patient_profile_shimmer.dart';
+import '../widgets/patient_profile_body.dart';
+import '../widgets/patient_profile_dialogs.dart';
 import 'patient_profile_view.dart';
-import '../../../../core/utils/snack_bar_helper.dart';
 
 /// Patient profile screen, opened from the drawer, the home header avatar or
 /// the settings quick information card.
@@ -69,18 +64,7 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
 
   Future<void> _pickDob() async {
     FocusScope.of(context).unfocus();
-    final now = DateTime.now();
-    final initial = DateTime.tryParse(_dob ?? '') ?? DateTime(now.year - 25);
-    final firstDate = DateTime(1900);
-    final lastDate = DateTime(now.year - 1, 12, 31);
-
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initial.isAfter(lastDate) ? lastDate : initial,
-      firstDate: firstDate,
-      lastDate: lastDate,
-      helpText: t.patientProfile.dateOfBirth,
-    );
+    final picked = await showDateOfBirthPicker(context, currentDob: _dob);
     if (picked == null || !mounted) return;
 
     final month = picked.month.toString().padLeft(2, '0');
@@ -93,33 +77,9 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
 
   Future<void> _pickGender() async {
     FocusScope.of(context).unfocus();
-    final selected = await showModalBottomSheet<int>(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24.r)),
-      ),
-      builder: (sheetContext) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ListTile(
-              title: Text(t.patientProfile.male),
-              trailing: _gender == 0
-                  ? Icon(MyIcons.checkRounded, color: AppColors.primary)
-                  : null,
-              onTap: () => Navigator.of(sheetContext).pop(0),
-            ),
-            ListTile(
-              title: Text(t.patientProfile.female),
-              trailing: _gender == 1
-                  ? Icon(MyIcons.checkRounded, color: AppColors.primary)
-                  : null,
-              onTap: () => Navigator.of(sheetContext).pop(1),
-            ),
-          ],
-        ),
-      ),
+    final selected = await showGenderPickerSheet(
+      context,
+      currentGender: _gender,
     );
     if (selected == null || !mounted) return;
     setState(() {
@@ -231,60 +191,27 @@ class _PatientProfileScreenState extends State<PatientProfileScreen> {
             _isPopulated = true;
           }
 
-          return Scaffold(
-            backgroundColor: AppColors.background,
-            body: isLoading
-                ? const PatientProfileShimmer()
-                : Column(
-                    children: [
-                      PatientProfileHeader(
-                        patient: patient,
-                        localImagePath: _localImagePath,
-                        onAvatarTap: _pickImage,
-                        isTab: widget.isTab,
-                        onSettingsTap: () =>
-                            context.push(AppRoutes.patientSettings),
-                      ),
-                      Expanded(
-                        child: SingleChildScrollView(
-                          keyboardDismissBehavior:
-                              ScrollViewKeyboardDismissBehavior.onDrag,
-                          child: patient == null
-                              ? Padding(
-                                  padding: EdgeInsets.all(32.r),
-                                  child: Text(
-                                    t.patientProfile.noProfileData,
-                                    style: context.regular14.textSecondary,
-                                  ),
-                                )
-                              : PatientProfileView(
-                                  nameCtrl: _nameCtrl,
-                                  phoneCtrl: _phoneCtrl,
-                                  nameFocus: _nameFocus,
-                                  phoneFocus: _phoneFocus,
-                                  editingField: _editingField,
-                                  onEditField: _startEditing,
-                                  onStopEditing: _stopEditing,
-                                  email: patient.email ?? '',
-                                  dob: _dob,
-                                  gender: _gender,
-                                  onPickDob: _pickDob,
-                                  onPickGender: _pickGender,
-                                ),
-                        ),
-                      ),
-                      if (patient != null)
-                        PatientProfileBottomBar(
-                          isSaving: isSaving,
-                          onSave: isSaving
-                              ? null
-                              : () => _save(
-                                  context.read<PatientProfileCubit>(),
-                                  patient!,
-                                ),
-                        ),
-                    ],
-                  ),
+          return PatientProfileBody(
+            isLoading: isLoading,
+            isSaving: isSaving,
+            isTab: widget.isTab,
+            patient: patient,
+            localImagePath: _localImagePath,
+            nameCtrl: _nameCtrl,
+            phoneCtrl: _phoneCtrl,
+            nameFocus: _nameFocus,
+            phoneFocus: _phoneFocus,
+            editingField: _editingField,
+            dob: _dob,
+            gender: _gender,
+            onAvatarTap: _pickImage,
+            onSettingsTap: () => context.push(AppRoutes.patientSettings),
+            onEditField: _startEditing,
+            onStopEditing: _stopEditing,
+            onPickDob: _pickDob,
+            onPickGender: _pickGender,
+            onSave: () =>
+                _save(context.read<PatientProfileCubit>(), patient!),
           );
         },
       ),

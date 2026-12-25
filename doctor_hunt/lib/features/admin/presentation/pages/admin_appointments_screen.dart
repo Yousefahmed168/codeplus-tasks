@@ -14,8 +14,9 @@ import '../../../appointments/views/widgets/appointment_empty_state.dart';
 import '../../../appointments/views/widgets/appointment_shimmer.dart';
 import '../cubit/admin_appointments_cubit.dart';
 import '../cubit/admin_appointments_state.dart';
+import '../widgets/admin_appointment_actions.dart';
 import '../widgets/admin_appointment_card.dart';
-import '../../../../core/utils/snack_bar_helper.dart';
+import '../widgets/admin_appointments_tab_bar.dart';
 import '../../../../core/constants/my_icons.dart';
 
 class AdminAppointmentsScreen extends StatefulWidget {
@@ -76,23 +77,9 @@ class _AdminAppointmentsScreenState extends State<AdminAppointmentsScreen> {
             //   Pill Tab Bar
             Padding(
               padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Container(
-                padding: EdgeInsets.all(4.r),
-                decoration: BoxDecoration(
-                  color: AppColors.surface,
-                  borderRadius: BorderRadius.circular(12.r),
-                  border: Border.all(
-                    color: AppColors.divider.withValues(alpha: 0.5),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    _buildTabItem(0, t.admin.appointments.all),
-                    _buildTabItem(1, t.admin.appointments.upcoming),
-                    _buildTabItem(2, t.admin.appointments.completed),
-                    _buildTabItem(3, t.admin.appointments.cancelled),
-                  ],
-                ),
+              child: AdminAppointmentsTabBar(
+                selectedTab: _selectedTab,
+                onTabSelected: (tab) => setState(() => _selectedTab = tab),
               ),
             ),
             12.verticalSpace,
@@ -138,8 +125,12 @@ class _AdminAppointmentsScreenState extends State<AdminAppointmentsScreen> {
                             final appt = appointments[index];
                             return AdminAppointmentCard(
                               appointment: appt,
-                              onCancel: () => _confirmCancel(context, appt),
-                              onComplete: () => _confirmComplete(context, appt),
+                              onCancel: () =>
+                                  confirmAdminCancelAppointment(context, appt),
+                              onComplete: () => confirmAdminCompleteAppointment(
+                                context,
+                                appt,
+                              ),
                               onViewDetails: () {
                                 context.push(
                                   AppRoutes.adminAppointmentDetails,
@@ -156,33 +147,6 @@ class _AdminAppointmentsScreenState extends State<AdminAppointmentsScreen> {
                   ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildTabItem(int index, String title) {
-    final isSelected = _selectedTab == index;
-    return Expanded(
-      child: GestureDetector(
-        onTap: () => setState(() => _selectedTab = index),
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 200),
-          padding: EdgeInsets.symmetric(vertical: 10.h),
-          decoration: BoxDecoration(
-            color: isSelected ? AppColors.primary : AppColors.transparent,
-            borderRadius: BorderRadius.circular(8.r),
-          ),
-          child: Center(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: isSelected
-                  ? context.semiBold14.copyWith(color: AppColors.textOnPrimary)
-                  : context.regular14.textSecondary,
-            ),
-          ),
         ),
       ),
     );
@@ -229,94 +193,6 @@ class _AdminAppointmentsScreenState extends State<AdminAppointmentsScreen> {
       case 0:
       default:
         return t.admin.appointments.noAll;
-    }
-  }
-
-  Future<void> _confirmCancel(
-    BuildContext context,
-    AppointmentModel appt,
-  ) async {
-    final cubit = context.read<AdminAppointmentsCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-        title: Text(t.admin.appointments.cancelConfirmTitle),
-        content: Text(t.admin.appointments.cancelConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              t.common.cancel,
-              style: context.regular14.textSecondary,
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              t.common.confirm,
-              style: context.semiBold14.copyWith(color: AppColors.error),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      try {
-        await cubit.cancelAppointment(appt.id);
-        if (context.mounted) {
-          SnackBarHelper.showError(context, t.admin.appointments.cancelSuccess);
-        }
-      } catch (e) {
-        if (context.mounted) {
-          SnackBarHelper.showError(context, t.common.errorGeneric);
-        }
-      }
-    }
-  }
-
-  Future<void> _confirmComplete(
-    BuildContext context,
-    AppointmentModel appt,
-  ) async {
-    final cubit = context.read<AdminAppointmentsCubit>();
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16.r)),
-        title: Text(t.admin.appointments.completeConfirmTitle),
-        content: Text(t.admin.appointments.completeConfirmMessage),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              t.common.cancel,
-              style: context.regular14.textSecondary,
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              t.common.confirm,
-              style: context.semiBold14.copyWith(color: AppColors.primary),
-            ),
-          ),
-        ],
-      ),
-    );
-
-    if (confirmed == true && context.mounted) {
-      try {
-        await cubit.completeAppointment(appt.id);
-        if (context.mounted) {
-          SnackBarHelper.show(context, t.admin.appointments.completeSuccess, color: AppColors.primary);
-        }
-      } catch (e) {
-        if (context.mounted) {
-          SnackBarHelper.showError(context, t.common.errorGeneric);
-        }
-      }
     }
   }
 }

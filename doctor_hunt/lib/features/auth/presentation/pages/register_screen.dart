@@ -1,20 +1,18 @@
-import '../../../../core/widgets/password_text_form_field.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
+
 import '../../../../core/routes/app_routes.dart';
-import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
-import '../../../../core/utils/app_images.dart';
+import '../../../../core/utils/snack_bar_helper.dart';
+import '../../../../core/widgets/password_text_form_field.dart';
 import '../../../../core/widgets/widgets.dart';
 import '../../../../i18n/strings.g.dart';
 import '../cubit/auth_cubit.dart';
 import '../cubit/auth_state.dart';
-import '../widgets/social_button.dart';
-import '../../../../core/utils/snack_bar_helper.dart';
-import '../../../../core/constants/my_icons.dart';
+import '../widgets/register_header.dart';
+import '../widgets/register_terms_row.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -79,45 +77,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
               key: _formKey,
               child: ListView(
                 children: [
-                  // Back button
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: CustomBackButton(
-                      onTap: () => context.go(AppRoutes.role),
-                    ),
+                  RegisterHeader(
+                    isLoading: isLoading,
+                    onGoogleTap: () =>
+                        context.read<AuthCubit>().loginWithGoogle(),
                   ),
-                  10.verticalSpace,
-                  Text(
-                    t.auth.register.title,
-                    style: context.bold24.textPrimary,
-                    textAlign: TextAlign.center,
-                  ),
-                  12.verticalSpace,
-                  Text(
-                    t.auth.register.subtitle,
-                    style: context.medium14.textSecondary,
-                    textAlign: TextAlign.center,
-                  ),
-                  32.verticalSpace,
-                  Row(
-                    children: [
-                      Expanded(
-                        child: SocialButton(
-                          label: t.common.google,
-                          icon: SvgPicture.asset(
-                            AppImages.google,
-                            width: 20.r,
-                            height: 20.r,
-                          ),
-                          onTap: isLoading
-                              ? () {}
-                              : () =>
-                                    context.read<AuthCubit>().loginWithGoogle(),
-                        ),
-                      ),
-                    ],
-                  ),
-                  30.verticalSpace,
                   CustomTextFormField(
                     controller: _nameCtrl,
                     hintText: t.common.name,
@@ -171,58 +135,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     },
                   ),
                   16.verticalSpace,
-
-                  Row(
-                    children: [
-                      GestureDetector(
-                        onTap: () =>
-                            setState(() => _agreeToTerms = !_agreeToTerms),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 200),
-                          width: 22.r,
-                          height: 22.r,
-                          decoration: BoxDecoration(
-                            color: _agreeToTerms
-                                ? AppColors.primary
-                                : AppColors.transparent,
-                            border: Border.all(
-                              color: _agreeToTerms
-                                  ? AppColors.primary
-                                  : AppColors.border,
-                              width: 2,
-                            ),
-                            borderRadius: BorderRadius.circular(6.r),
-                          ),
-                          child: _agreeToTerms
-                              ? Icon(
-                                  MyIcons.check,
-                                  size: 14.r,
-                                  color: AppColors.textOnPrimary,
-                                )
-                              : null,
-                        ),
-                      ),
-                      10.horizontalSpace,
-                      Expanded(
-                        child: RichText(
-                          text: TextSpan(
-                            style: context.regular14.textSecondary,
-                            children: [
-                              TextSpan(text: t.auth.register.termsPrefix),
-                              TextSpan(
-                                text: t.auth.register.terms,
-                                style: context.semiBold14.primary,
-                              ),
-                              TextSpan(text: t.auth.register.termsAnd),
-                              TextSpan(
-                                text: t.auth.register.privacy,
-                                style: context.semiBold14.primary,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ],
+                  RegisterTermsRow(
+                    agreed: _agreeToTerms,
+                    onChanged: (value) =>
+                        setState(() => _agreeToTerms = value),
                   ),
                   28.verticalSpace,
                   MainButton(

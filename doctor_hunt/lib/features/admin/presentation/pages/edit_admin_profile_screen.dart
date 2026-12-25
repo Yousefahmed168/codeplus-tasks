@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -8,13 +6,12 @@ import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/colors.dart';
 import '../../../../core/theme/style_atoms.dart';
-import '../../../../core/widgets/widgets.dart';
-import '../../../../i18n/strings.g.dart';
-
-import '../../../../core/utils/string_utils.dart';
 import '../../../../core/utils/snack_bar_helper.dart';
+import '../../../../core/utils/string_utils.dart';
+import '../../../../core/widgets/custom_back_button.dart';
+import '../../../../i18n/strings.g.dart';
 import '../cubit/edit_admin_profile_cubit.dart';
-import '../../../../core/constants/my_icons.dart';
+import '../widgets/edit_admin_profile_form.dart';
 
 class EditAdminProfileScreen extends StatefulWidget {
   const EditAdminProfileScreen({super.key});
@@ -107,173 +104,17 @@ class _EditAdminProfileScreenState extends State<EditAdminProfileScreen> {
         ),
         centerTitle: true,
       ),
-      body: SingleChildScrollView(
-        padding: EdgeInsets.all(24.r),
-        child: Form(
-          key: _formKey,
-          child: Column(
-            children: [
-              // Avatar
-              GestureDetector(
-                onTap: () => _pickImage(context),
-                child: Stack(
-                  children: [
-                    Container(
-                      width: 100.r,
-                      height: 100.r,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.primary.withValues(alpha: 0.1),
-                        image: state.imagePath != null
-                            ? DecorationImage(
-                                image: FileImage(File(state.imagePath!)),
-                                fit: BoxFit.cover,
-                              )
-                            : (user?.photoURL != null &&
-                                      user!.photoURL!.isNotEmpty
-                                  ? DecorationImage(
-                                      image: NetworkImage(user.photoURL!),
-                                      fit: BoxFit.cover,
-                                    )
-                                  : null),
-                      ),
-                      child:
-                          state.imagePath == null &&
-                              (user?.photoURL == null ||
-                                  user!.photoURL!.isEmpty)
-                          ? Center(
-                              child: Text(
-                                initials,
-                                style: context.bold28.copyWith(
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            )
-                          : null,
-                    ),
-                    Positioned(
-                      bottom: 0,
-                      right: 0,
-                      child: Container(
-                        padding: EdgeInsets.all(6.r),
-                        decoration: const BoxDecoration(
-                          color: AppColors.primary,
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          MyIcons.cameraAlt,
-                          color: AppColors.textOnPrimary,
-                          size: 16.r,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              8.verticalSpace,
-              Text(
-                t.admin.editProfile.tapPhotoToChange,
-                style: context.regular12.primary,
-              ),
-              32.verticalSpace,
-
-              // Full Name
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  t.admin.editProfile.fullName,
-                  style: context.semiBold12.textSecondary,
-                ),
-              ),
-              8.verticalSpace,
-              CustomTextFormField(
-                controller: _nameCtrl,
-                hintText: t.admin.editProfile.nameHint,
-                prefixIcon: Icon(
-                  MyIcons.personOutline,
-                  color: AppColors.textHint,
-                  size: 20.r,
-                ),
-                validator: (v) {
-                  if (v == null || v.isEmpty) {
-                    return t.common.validation.enterName;
-                  }
-                  return null;
-                },
-              ),
-              20.verticalSpace,
-
-              // Email Address
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  t.admin.editProfile.emailAddress,
-                  style: context.semiBold12.textSecondary,
-                ),
-              ),
-              8.verticalSpace,
-              CustomTextFormField(
-                controller: _emailCtrl,
-                hintText: t.common.email,
-                keyboardType: TextInputType.emailAddress,
-                prefixIcon: Icon(
-                  MyIcons.emailOutlined,
-                  color: AppColors.textHint,
-                  size: 20.r,
-                ),
-                validator: (v) {
-                  if (v == null || v.isEmpty) {
-                    return t.common.validation.enterEmail;
-                  }
-                  if (!v.contains('@')) return t.common.validation.validEmail;
-                  return null;
-                },
-              ),
-              20.verticalSpace,
-
-              // Clinic Central Location
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  t.admin.editProfile.clinicLocation,
-                  style: context.semiBold12.textSecondary,
-                ),
-              ),
-              8.verticalSpace,
-              CustomTextFormField(
-                controller: _locationCtrl,
-                hintText: t.admin.editProfile.clinicLocationHint,
-                prefixIcon: Icon(
-                  MyIcons.locationOnOutlined,
-                  color: AppColors.textHint,
-                  size: 20.r,
-                ),
-                validator: (v) {
-                  if (v == null || v.isEmpty) {
-                    return t.common.validation.fieldRequired(
-                      field: t.admin.editProfile.clinicLocation,
-                    );
-                  }
-                  return null;
-                },
-              ),
-              32.verticalSpace,
-
-              // Save Changes button
-              SizedBox(
-                width: double.infinity,
-                child: MainButton(
-                  text: state.status == EditAdminProfileStatus.saving
-                      ? t.admin.editProfile.saving
-                      : t.admin.editProfile.saveChanges,
-                  onPressed: state.status == EditAdminProfileStatus.saving
-                      ? null
-                      : () => _save(context),
-                ),
-              ),
-            ],
-          ),
-        ),
+      body: EditAdminProfileForm(
+        formKey: _formKey,
+        nameController: _nameCtrl,
+        emailController: _emailCtrl,
+        locationController: _locationCtrl,
+        imagePath: state.imagePath,
+        photoUrl: user?.photoURL,
+        initials: initials,
+        isSaving: state.status == EditAdminProfileStatus.saving,
+        onPickImage: () => _pickImage(context),
+        onSave: () => _save(context),
       ),
     );
   }

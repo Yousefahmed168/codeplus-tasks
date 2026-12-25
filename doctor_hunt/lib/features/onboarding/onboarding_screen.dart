@@ -1,13 +1,15 @@
-import '../../core/theme/colors.dart';
-import '../../core/utils/app_images.dart';
-import '../../i18n/strings.g.dart';
-import '../../core/services/local/shared_pref.dart';
-import '../../core/widgets/widgets.dart';
-import '../../core/theme/style_atoms.dart';
-import '../../core/routes/app_routes.dart';
-import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../core/routes/app_routes.dart';
+import '../../core/services/local/shared_pref.dart';
+import '../../core/theme/colors.dart';
+import '../../core/theme/style_atoms.dart';
+import '../../core/utils/app_images.dart';
+import '../../core/widgets/widgets.dart';
+import '../../i18n/strings.g.dart';
+import 'onboarding_page_view.dart';
 
 //  Data model
 
@@ -77,7 +79,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             itemCount: _pages.length,
             onPageChanged: (i) => setState(() => _currentPage = i),
             itemBuilder: (context, index) =>
-                _OnboardingPageView(page: _pages[index], index: index),
+                OnboardingPageView(image: _pages[index].image, index: index),
           ),
 
           //  Bottom controls
@@ -133,82 +135,6 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _OnboardingPageView extends StatelessWidget {
-  final _OnboardingPage page;
-  final int index;
-
-  const _OnboardingPageView({required this.page, required this.index});
-
-  @override
-  Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-
-    return Column(
-      children: [
-        //  Top image section with teal arc background
-        SizedBox(
-          height: size.height * 0.52,
-          width: double.infinity,
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              // Circle: top-left on pages 0 & 2, top-right on page 1
-              Positioned(
-                top: -size.width * 0.35,
-                left: index.isEven ? -size.width * 0.36 : null,
-                right: index.isOdd ? -size.width * 0.36 : null,
-                child: Container(
-                  width: size.width * 1.1,
-                  height: size.width * 1.1,
-                  decoration: const BoxDecoration(
-                    color: AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-
-              // Circular clipped photo
-              Positioned(
-                bottom: 0,
-                child: Container(
-                  width: size.width * 0.72,
-                  height: size.width * 0.72,
-                  decoration: const BoxDecoration(shape: BoxShape.circle),
-                  child: ClipOval(
-                    child: Image.asset(page.image, fit: BoxFit.cover),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        32.verticalSpace,
-
-        //  Text content
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: 32.w),
-          child: Column(
-            children: [
-              Text(
-                t.onboarding.pages[index].title,
-                textAlign: TextAlign.center,
-                style: context.bold24.textPrimary,
-              ),
-              12.verticalSpace,
-              Text(
-                t.onboarding.pages[index].description,
-                textAlign: TextAlign.center,
-                style: context.regular14.textSecondary,
-              ),
-            ],
-          ),
-        ),
-      ],
     );
   }
 }

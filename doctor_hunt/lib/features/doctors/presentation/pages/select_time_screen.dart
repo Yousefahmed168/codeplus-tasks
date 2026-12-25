@@ -1,33 +1,28 @@
-import '../widgets/doctor_profile_header.dart';
-
 import 'dart:async';
 
-import '../../../../core/routes/app_routes.dart';
-import '../../../../core/widgets/custom_back_button.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:go_router/go_router.dart';
-import 'package:intl/intl.dart';
 
 import '../../../../core/di/service_locator.dart';
 import '../../../../core/models/booking_draft.dart';
+import '../../../../core/models/doctor.dart';
+import '../../../../core/routes/app_routes.dart';
+import '../../../../core/theme/colors.dart';
+import '../../../../core/theme/style_atoms.dart';
+import '../../../../core/utils/booking_slots.dart';
+import '../../../../core/utils/snack_bar_helper.dart';
+import '../../../../core/widgets/app_background.dart';
+import '../../../../core/widgets/custom_back_button.dart';
+import '../../../../core/widgets/dialogs.dart';
+import '../../../../i18n/strings.g.dart';
 import '../../../admin/data/repositories/clinic_repository.dart';
 import '../../../appointments/data/repositories/appointment_repository.dart';
 import '../../../auth/data/repositories/auth_repository.dart';
 import '../../data/repositories/favorite_repository.dart';
-import '../../../../core/theme/colors.dart';
-import '../../../../core/theme/style_atoms.dart';
-import '../../../../core/utils/booking_slots.dart';
-import '../../../../core/widgets/app_background.dart';
-import '../../../../core/widgets/dialogs.dart';
-import '../../../../core/widgets/main_button.dart';
-import '../../../../core/models/doctor.dart';
-import '../../../../i18n/strings.g.dart';
-import '../../../../core/utils/snack_bar_helper.dart';
-import '../../../../core/utils/app_images.dart';
+import '../select_time_schedule.dart';
 import '../widgets/date_selector_strip.dart';
 import '../widgets/no_slots_view.dart';
-import '../widgets/time_slot_group.dart';
+import '../widgets/select_time_body.dart';
 
 class SelectTimeScreen extends StatefulWidget {
   const SelectTimeScreen({super.key, required this.doctor});
@@ -39,25 +34,22 @@ class SelectTimeScreen extends StatefulWidget {
 }
 
 class _SelectTimeScreenState extends State<SelectTimeScreen> {
-  /// Slots before this minute-of-day are "afternoon", the rest "evening".
-  static const int _afternoonCutoffMinutes = 17 * 60; // 5:00 PM
-
+  late SelectTimeSchedule _schedule;
   late List<DateTime> _availableDates;
   DateTime? _selectedDate;
   String? _selectedTime;
   String _clinicLocation = '';
   bool _isFavorite = false;
 
-  /// Reservation document ids for [widget.doctor] (`bookings` collection).
-  Set<String> _bookedSlotIds = const <String>{};
   StreamSubscription<Set<String>>? _bookedSlotsSubscription;
 
   @override
   void initState() {
     super.initState();
-    _availableDates = _buildAvailableDates();
+    _schedule = SelectTimeSchedule(doctor: widget.doctor);
+    _availableDates = _schedule.buildAvailableDates();
     _selectedDate = _availableDates.firstWhere(
-      (date) => _slotsForDate(date).isNotEmpty,
+      (date) => _schedule.slotsForDate(date).isNotEmpty,
       orElse: () => _availableDates.first,
     );
 
@@ -116,7 +108,7 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
     final lostSelection =
         date != null &&
         slot != null &&
-        !_isSlotBooked(date, slot) &&
+        !_schedule.isSlotBooked(date, slot) &&
         ids.contains(
           BookingSlots.bookingDocId(
             doctorId: doctorUid,
@@ -125,7 +117,7 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
           ),
         );
     setState(() {
-      _bookedSlotIds = ids;
+      _schedule = SelectTimeSchedule(doctor: widget.doctor, bookedSlotIds: ids);
       if (lostSelection) _selectedTime = null;
     });
     if (lostSelection) {
@@ -166,85 +158,12 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
     _startWatchingBookedSlots();
   }
 
-  /// The next bookable dates, limited to the doctor's working days.
-  List<DateTime> _buildAvailableDates({int maxDays = 14, int limit = 5}) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final workingDays = widget.doctor.workingDays
-        .map((day) => day.toLowerCase().trim())
-        .toSet();
-
-    final dates = <DateTime>[];
-    for (var i = 0; i < maxDays && dates.length < limit; i++) {
-      final date = today.add(Duration(days: i));
-      final weekday = BookingSlots.weekdayNames[date.weekday - 1].toLowerCase();
-      if (workingDays.isNotEmpty && !workingDays.contains(weekday)) continue;
-      dates.add(date);
-    }
-
-    // Always render at least today so the empty state can explain itself.
-    if (dates.isEmpty) dates.add(today);
-    return dates;
-  }
-
-  /// Bookable slot labels for [date], excluding already reserved slots.
-  List<String> _slotsForDate(DateTime date) => BookingSlots.generate(
-    widget.doctor,
-    date,
-  ).where((slot) => !_isSlotBooked(date, slot)).toList();
-
-  bool _isSlotBooked(DateTime date, String timeSlot) {
-    final doctorId = widget.doctor.uid;
-    if (doctorId == null || doctorId.isEmpty) return false;
-    return _bookedSlotIds.contains(
-      BookingSlots.bookingDocId(
-        doctorId: doctorId,
-        date: date,
-        timeSlot: timeSlot,
-      ),
-    );
-  }
-
-  List<String> _afternoonSlotsFor(DateTime date) => _slotsForDate(date)
-      .where(
-        (label) => BookingSlots.parseMinutes(label) < _afternoonCutoffMinutes,
-      )
-      .toList();
-
-  List<String> _eveningSlotsFor(DateTime date) => _slotsForDate(date)
-      .where(
-        (label) => BookingSlots.parseMinutes(label) >= _afternoonCutoffMinutes,
-      )
-      .toList();
-
-  /// The first bookable date strictly after [from], or null if none.
-  DateTime? _nextAvailableDate(DateTime from) {
-    for (final date in _availableDates) {
-      if (date.isAfter(from) && _slotsForDate(date).isNotEmpty) return date;
-    }
-    return null;
-  }
-
-  String _getDateLabel(DateTime date) {
-    final now = DateTime.now();
-    final diff = DateTime(
-      date.year,
-      date.month,
-      date.day,
-    ).difference(DateTime(now.year, now.month, now.day)).inDays;
-
-    final formatter = DateFormat('d MMM');
-    if (diff == 0) return t.selectTime.today(date: formatter.format(date));
-    if (diff == 1) return t.selectTime.tomorrow(date: formatter.format(date));
-    return '${DateFormat('EEEE').format(date)}, ${formatter.format(date)}';
-  }
-
   List<DateOption> _buildDateOptions() => [
     for (final date in _availableDates)
       DateOption(
         date: date,
-        label: _getDateLabel(date),
-        slotsCount: _slotsForDate(date).length,
+        label: _schedule.dateLabel(date),
+        slotsCount: _schedule.slotsForDate(date).length,
       ),
   ];
 
@@ -259,10 +178,12 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
 
   Widget _buildNoSlotsView(BuildContext context) {
     final selected = _selectedDate;
-    final next = selected == null ? null : _nextAvailableDate(selected);
+    final next = selected == null
+        ? null
+        : _schedule.nextAvailableDate(_availableDates, selected);
 
     return NoSlotsView(
-      nextLabel: next == null ? null : _getDateLabel(next),
+      nextLabel: next == null ? null : _schedule.dateLabel(next),
       onNext: next == null
           ? null
           : () => setState(() {
@@ -278,108 +199,35 @@ class _SelectTimeScreenState extends State<SelectTimeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    var scaffold = Scaffold(
-      backgroundColor: AppColors.transparent,
-      appBar: AppBar(
-        elevation: 0,
+    final selectedDate = _selectedDate;
+
+    return AppBackground(
+      child: Scaffold(
         backgroundColor: AppColors.transparent,
-        leading: CustomBackButton(),
-        title: Text(t.selectTime.title, style: context.bold24.textPrimary),
-        centerTitle: false,
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20.w),
-            child: Column(
-              children: [
-                16.verticalSpace,
-                DoctorProfileHeader(
-                  name: widget.doctor.name ?? '',
-                  clinic: _clinicLocation,
-                  rating: widget.doctor.rating ?? 0,
-                  reviewsCount: widget.doctor.reviewsCount,
-                  imagePath: widget.doctor.imageUrl ?? AppImages.doctor,
-                  isFavorite: _isFavorite,
-                  onFavoriteToggle: () async {
-                    final uid = sl<AuthRepository>().currentUserId;
-                    final doctorUid = widget.doctor.uid;
-                    if (uid == null || doctorUid == null) return;
-                    final nowFav = await sl<FavoriteRepository>().toggleFavorite(
-                      patientUid: uid,
-                      doctorUid: doctorUid,
-                    );
-                    if (mounted) setState(() => _isFavorite = nowFav);
-                  },
-                ),
-                24.verticalSpace,
-              ],
-            ),
-          ),
-
-          // Horizontal Date List
-          DateSelectorStrip(
-            options: _buildDateOptions(),
-            selectedDate: _selectedDate,
-            onSelected: _selectDate,
-          ),
-
-          32.verticalSpace,
-
-          // Time Slots Section
-          Expanded(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(horizontal: 20.w),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  if (_selectedDate != null) ...[
-                    Text(
-                      _getDateLabel(_selectedDate!),
-                      style: context.bold20.textPrimary,
-                    ),
-                    24.verticalSpace,
-                  ],
-
-                  if (_selectedDate != null &&
-                      _slotsForDate(_selectedDate!).isNotEmpty) ...[
-                    if (_afternoonSlotsFor(_selectedDate!).isNotEmpty)
-                      TimeSlotGroup(
-                        title: t.selectTime.afternoonSlots(
-                          count: _afternoonSlotsFor(_selectedDate!).length,
-                        ),
-                        slots: _afternoonSlotsFor(_selectedDate!),
-                        selectedTime: _selectedTime,
-                        onSelected: _selectTime,
-                      ),
-                    if (_eveningSlotsFor(_selectedDate!).isNotEmpty)
-                      TimeSlotGroup(
-                        title: t.selectTime.eveningSlots(
-                          count: _eveningSlotsFor(_selectedDate!).length,
-                        ),
-                        slots: _eveningSlotsFor(_selectedDate!),
-                        selectedTime: _selectedTime,
-                        onSelected: _selectTime,
-                      ),
-
-                    // Proceed to the Review step (step 3 of 4).
-                    MainButton(
-                      text: t.selectTime.proceed,
-                      bgColor: _selectedTime != null
-                          ? AppColors.primary
-                          : AppColors.textSecondary,
-                      onPressed: _selectedTime != null ? _openReview : null,
-                    ),
-                  ] else
-                    _buildNoSlotsView(context),
-                  100.verticalSpace, // extra scroll padding
-                ],
-              ),
-            ),
-          ),
-        ],
+        appBar: AppBar(
+          elevation: 0,
+          backgroundColor: AppColors.transparent,
+          leading: CustomBackButton(),
+          title: Text(t.selectTime.title, style: context.bold24.textPrimary),
+          centerTitle: false,
+        ),
+        body: SelectTimeBody(
+          doctor: widget.doctor,
+          clinicLocation: _clinicLocation,
+          isFavorite: _isFavorite,
+          schedule: _schedule,
+          selectedDate: selectedDate,
+          dateOptions: _buildDateOptions(),
+          selectedTime: _selectedTime,
+          noSlotsView: _buildNoSlotsView(context),
+          onFavoriteChanged: (value) {
+            if (mounted) setState(() => _isFavorite = value);
+          },
+          onDateSelected: _selectDate,
+          onTimeSelected: _selectTime,
+          onProceed: _selectedTime != null ? _openReview : null,
+        ),
       ),
     );
-    return AppBackground(child: scaffold);
   }
 }
