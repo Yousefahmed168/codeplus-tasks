@@ -6,6 +6,7 @@ class AppRoutes {
   static const String onboarding = '/onboarding';
   static const String role = '/role';
   static const String login = '/login';
+  static const String forgotPassword = '/forgot-password';
   static const String register = '/register';
   static const String home = '/home';
   static const String doctorDetails = '/doctor-details';
@@ -20,6 +21,16 @@ class AppRoutes {
 
   /// Search route pre-sorted for a Home "See all" link.
   static String searchFor(DoctorSort sort) => '$search?sort=${sort.queryValue}';
+
+  /// Forgot-password route, optionally prefilled with the login email.
+  static String forgotPasswordWithEmail(String email) {
+    final trimmed = email.trim();
+    if (trimmed.isEmpty) return forgotPassword;
+    return Uri(
+      path: forgotPassword,
+      queryParameters: {'email': trimmed},
+    ).toString();
+  }
 
   // Admin routes
   static const String adminLogin = '/admin/login';

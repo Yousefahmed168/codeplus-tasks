@@ -15,11 +15,6 @@ class AuthLoginSuccessState extends AuthState {
   AuthLoginSuccessState(this.roleName);
 }
 
-class AuthPasswordResetSuccessState extends AuthState {
-  final String message;
-  AuthPasswordResetSuccessState(this.message);
-}
-
 class AuthErrorState extends AuthState {
   final String error;
   AuthErrorState(this.error);

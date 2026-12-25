@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../../features/appointments/views/appointments_screen.dart';
 import '../../features/auth/presentation/cubit/auth_cubit.dart';
+import '../../features/auth/presentation/cubit/forgot_password_cubit.dart';
+import '../../features/auth/presentation/pages/forgot_password_screen.dart';
 import '../../features/auth/presentation/pages/login_screen.dart';
 import '../../features/auth/presentation/pages/register_screen.dart';
 import '../../features/doctors/presentation/pages/doctor_details_screen.dart';
@@ -47,6 +49,18 @@ final List<RouteBase> patientRoutes = [
       child: BlocProvider(
         create: (_) => AuthCubit(),
         child: const LoginScreen(),
+      ),
+    ),
+  ),
+  GoRoute(
+    path: AppRoutes.forgotPassword,
+    pageBuilder: (context, state) => slidePage(
+      key: state.pageKey,
+      child: BlocProvider(
+        create: (_) => ForgotPasswordCubit(),
+        child: ForgotPasswordScreen(
+          initialEmail: state.uri.queryParameters['email'],
+        ),
       ),
     ),
   ),

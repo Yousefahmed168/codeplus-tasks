@@ -19,6 +19,7 @@ void main() {
         AppRoutes.onboarding,
         AppRoutes.role,
         AppRoutes.login,
+        AppRoutes.forgotPassword,
         AppRoutes.register,
         AppRoutes.adminLogin,
       ]) {
@@ -28,6 +29,17 @@ void main() {
           reason: route,
         );
       }
+    });
+
+    test('can reach forgot password with a prefilled email query', () {
+      expect(
+        redirect(
+          AppRoutes.forgotPasswordWithEmail('patient@test.com'),
+          SessionStatus.unauthenticated,
+          null,
+        ),
+        isNull,
+      );
     });
 
     test('is sent to the patient login for patient routes', () {

@@ -98,6 +98,9 @@ class _AdminLoginScreenState extends State<AdminLoginScreen> {
                 isLoading: isLoading,
                 onRememberChanged: (v) => setState(() => _rememberMe = v),
                 onSubmit: () => _login(context),
+                onForgotPassword: () => context.push(
+                  AppRoutes.forgotPasswordWithEmail(_emailCtrl.text),
+                ),
                 onBack: () => context.go(AppRoutes.role),
               ),
             ),

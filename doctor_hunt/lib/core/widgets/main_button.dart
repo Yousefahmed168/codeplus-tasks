@@ -12,6 +12,8 @@ class MainButton extends StatelessWidget {
     this.minWidth = double.infinity,
     this.minHeight = 56,
     this.textColor = AppColors.background,
+    this.disabledBgColor,
+    this.disabledTextColor,
   });
   final String text;
   final Function()? onPressed;
@@ -20,19 +22,29 @@ class MainButton extends StatelessWidget {
   final double minWidth;
   final double minHeight;
   final Color textColor;
+  final Color? disabledBgColor;
+  final Color? disabledTextColor;
 
   @override
   Widget build(BuildContext context) {
+    final isDisabled = onPressed == null;
     return ElevatedButton(
       style: ElevatedButton.styleFrom(
         backgroundColor: bgColor,
+        disabledBackgroundColor: disabledBgColor,
+        disabledForegroundColor: disabledTextColor,
         padding: EdgeInsets.zero,
         minimumSize: Size(minWidth, minHeight),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
         side: borderColor != null ? BorderSide(color: borderColor!) : null,
       ),
       onPressed: onPressed,
-      child: Text(text, style: context.bold18.copyWith(color: textColor)),
+      child: Text(
+        text,
+        style: context.bold18.copyWith(
+          color: isDisabled ? (disabledTextColor ?? textColor) : textColor,
+        ),
+      ),
     );
   }
 }

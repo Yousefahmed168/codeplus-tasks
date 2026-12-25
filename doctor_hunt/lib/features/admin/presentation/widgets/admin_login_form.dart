@@ -8,7 +8,7 @@ import '../../../../core/widgets/custom_text_form_field.dart';
 import '../../../../core/widgets/main_button.dart';
 import '../../../../core/widgets/password_text_form_field.dart';
 import '../../../../i18n/strings.g.dart';
-import '../../../auth/presentation/widgets/forgot_password_dialog.dart';
+import '../../../auth/presentation/widgets/forgot_password_button.dart';
 import 'admin_login_header.dart';
 
 /// Credentials form of the admin login screen.
@@ -22,6 +22,7 @@ class AdminLoginForm extends StatelessWidget {
     required this.isLoading,
     required this.onRememberChanged,
     required this.onSubmit,
+    required this.onForgotPassword,
     required this.onBack,
   });
 
@@ -32,6 +33,7 @@ class AdminLoginForm extends StatelessWidget {
   final bool isLoading;
   final ValueChanged<bool> onRememberChanged;
   final VoidCallback onSubmit;
+  final VoidCallback onForgotPassword;
   final VoidCallback onBack;
 
   @override
@@ -95,7 +97,7 @@ class AdminLoginForm extends StatelessWidget {
                 style: context.regular14.textSecondary,
               ),
               const Spacer(),
-              ForgotPasswordButton(emailController: emailController),
+              ForgotPasswordButton(onPressed: onForgotPassword),
             ],
           ),
           24.verticalSpace,

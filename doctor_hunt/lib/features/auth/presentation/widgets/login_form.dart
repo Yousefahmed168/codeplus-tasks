@@ -11,7 +11,7 @@ import '../../../../core/widgets/custom_text_form_field.dart';
 import '../../../../core/widgets/main_button.dart';
 import '../../../../core/widgets/password_text_form_field.dart';
 import '../../../../i18n/strings.g.dart';
-import 'forgot_password_dialog.dart';
+import 'forgot_password_button.dart';
 import 'social_button.dart';
 
 /// Scrollable login form: social sign-in, credentials and register link.
@@ -35,7 +35,7 @@ class LoginForm extends StatelessWidget {
   final bool isLoading;
   final VoidCallback onLogin;
   final VoidCallback onGoogleTap;
-  final ValueChanged<String> onForgotPassword;
+  final VoidCallback onForgotPassword;
   final VoidCallback onBack;
   final VoidCallback onRegister;
 
@@ -125,10 +125,7 @@ class LoginForm extends StatelessWidget {
                 onPressed: isLoading ? null : onLogin,
               ),
               16.verticalSpace,
-              ForgotPasswordButton(
-                emailController: emailController,
-                onSend: onForgotPassword,
-              ),
+              ForgotPasswordButton(onPressed: onForgotPassword),
               70.verticalSpace,
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,

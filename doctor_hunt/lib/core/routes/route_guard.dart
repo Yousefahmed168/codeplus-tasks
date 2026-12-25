@@ -13,6 +13,7 @@ abstract final class RouteGuard {
     AppRoutes.onboarding,
     AppRoutes.role,
     AppRoutes.login,
+    AppRoutes.forgotPassword,
     AppRoutes.register,
     AppRoutes.adminLogin,
   };

@@ -293,10 +293,8 @@ class Translations$auth$en {
 
 	// Translations
 	late final Translations$auth$login$en login = Translations$auth$login$en._(_root);
+	late final Translations$auth$forgotPassword$en forgotPassword = Translations$auth$forgotPassword$en._(_root);
 	late final Translations$auth$register$en register = Translations$auth$register$en._(_root);
-
-	/// en: 'Password reset email sent'
-	String get resetEmailSent => 'Password reset email sent';
 
 	/// en: 'Registration successful'
 	String get registrationSuccessful => 'Registration successful';
@@ -965,24 +963,6 @@ class Translations$auth$login$en {
 	/// en: 'Forgot password'
 	String get forgotPassword => 'Forgot password';
 
-	/// en: 'Forgot password'
-	String get forgotPasswordTitle => 'Forgot password';
-
-	/// en: 'Enter your email and we will send you a link to reset your password.'
-	String get forgotPasswordSubtitle => 'Enter your email and we will send you a link to reset your password.';
-
-	/// en: 'Send Reset Link'
-	String get forgotPasswordSend => 'Send Reset Link';
-
-	/// en: 'Sending...'
-	String get forgotPasswordSending => 'Sending...';
-
-	/// en: 'Reset link sent! Check your email'
-	String get forgotPasswordSuccess => 'Reset link sent! Check your email';
-
-	/// en: 'Unable to send the reset email. Please try again.'
-	String get forgotPasswordError => 'Unable to send the reset email. Please try again.';
-
 	/// en: 'Dont have an account? '
 	String get noAccount => 'Dont have an account? ';
 
@@ -994,6 +974,48 @@ class Translations$auth$login$en {
 
 	/// en: 'Logging in...'
 	String get loggingIn => 'Logging in...';
+}
+
+// Path: auth.forgotPassword
+class Translations$auth$forgotPassword$en {
+	Translations$auth$forgotPassword$en._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// en: 'Forgot password'
+	String get title => 'Forgot password';
+
+	/// en: 'Enter your email and we will send you a link to reset your password.'
+	String get subtitle => 'Enter your email and we will send you a link to reset your password.';
+
+	/// en: 'Send Reset Link'
+	String get send => 'Send Reset Link';
+
+	/// en: 'Sending...'
+	String get sending => 'Sending...';
+
+	/// en: 'Check your email'
+	String get sentTitle => 'Check your email';
+
+	/// en: 'We sent a password reset link to $email. Open the link to choose a new password.'
+	String sentSubtitle({required Object email}) => 'We sent a password reset link to ${email}. Open the link to choose a new password.';
+
+	/// en: 'Can't find it? Check your spam or junk folder.'
+	String get checkSpam => 'Can\'t find it? Check your spam or junk folder.';
+
+	/// en: 'Resend email'
+	String get resend => 'Resend email';
+
+	/// en: 'Resend in $seconds s'
+	String resendIn({required Object seconds}) => 'Resend in ${seconds} s';
+
+	/// en: 'Resending...'
+	String get resendSending => 'Resending...';
+
+	/// en: 'Back to login'
+	String get backToLogin => 'Back to login';
 }
 
 // Path: auth.register
@@ -1643,16 +1665,21 @@ extension on Translations {
 			'auth.login.title' => 'Welcome back',
 			'auth.login.subtitle' => 'You can search doctors, book appointments and manage your health',
 			'auth.login.forgotPassword' => 'Forgot password',
-			'auth.login.forgotPasswordTitle' => 'Forgot password',
-			'auth.login.forgotPasswordSubtitle' => 'Enter your email and we will send you a link to reset your password.',
-			'auth.login.forgotPasswordSend' => 'Send Reset Link',
-			'auth.login.forgotPasswordSending' => 'Sending...',
-			'auth.login.forgotPasswordSuccess' => 'Reset link sent! Check your email',
-			'auth.login.forgotPasswordError' => 'Unable to send the reset email. Please try again.',
 			'auth.login.noAccount' => 'Dont have an account? ',
 			'auth.login.joinUs' => 'Join us',
 			'auth.login.submitBtn' => 'Login',
 			'auth.login.loggingIn' => 'Logging in...',
+			'auth.forgotPassword.title' => 'Forgot password',
+			'auth.forgotPassword.subtitle' => 'Enter your email and we will send you a link to reset your password.',
+			'auth.forgotPassword.send' => 'Send Reset Link',
+			'auth.forgotPassword.sending' => 'Sending...',
+			'auth.forgotPassword.sentTitle' => 'Check your email',
+			'auth.forgotPassword.sentSubtitle' => ({required Object email}) => 'We sent a password reset link to ${email}. Open the link to choose a new password.',
+			'auth.forgotPassword.checkSpam' => 'Can\'t find it? Check your spam or junk folder.',
+			'auth.forgotPassword.resend' => 'Resend email',
+			'auth.forgotPassword.resendIn' => ({required Object seconds}) => 'Resend in ${seconds} s',
+			'auth.forgotPassword.resendSending' => 'Resending...',
+			'auth.forgotPassword.backToLogin' => 'Back to login',
 			'auth.register.title' => 'Join us to start searching',
 			'auth.register.subtitle' => 'You can search doctors, book appointments and manage your health',
 			'auth.register.termsPrefix' => 'I agree with the ',
@@ -1664,7 +1691,6 @@ extension on Translations {
 			'auth.register.loginLink' => 'Log in',
 			'auth.register.submitBtn' => 'Sign up',
 			'auth.register.creatingAccount' => 'Creating account...',
-			'auth.resetEmailSent' => 'Password reset email sent',
 			'auth.registrationSuccessful' => 'Registration successful',
 			'auth.errors.noAccountFound' => 'No account found with this email.',
 			'auth.errors.useAdminLogin' => 'You cannot log in here. Please use the admin login screen.',

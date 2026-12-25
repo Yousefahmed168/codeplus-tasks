@@ -16,6 +16,11 @@ void main() {
       expect(ar.common.language, 'اللغة');
       // @name placeholders must survive the translation.
       expect(ar.admin.doctors.deleteConfirm, contains('@name'));
+      expect(
+        ar.auth.forgotPassword.sentSubtitle(email: 'patient@test.com'),
+        contains('patient@test.com'),
+      );
+      expect(ar.auth.forgotPassword.resendIn(seconds: 10), contains('10'));
     });
 
     test('english strings are available', () {
@@ -23,6 +28,10 @@ void main() {
 
       expect(en.common.language, 'Language');
       expect(en.home.bookNow, 'Book Now');
+      expect(
+        en.auth.forgotPassword.sentSubtitle(email: 'patient@test.com'),
+        contains('patient@test.com'),
+      );
     });
 
     test('raw locale parsing resolves to the matching enum', () {

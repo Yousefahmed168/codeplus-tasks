@@ -58,8 +58,10 @@ class MyIcons {
   static const IconData locationOnRounded = Icons.location_on_rounded;
   static const IconData lockOutline = Icons.lock_outline;
   static const IconData lockOutlineRounded = Icons.lock_outline_rounded;
+  static const IconData lockResetRounded = Icons.lock_reset_rounded;
   static const IconData logout = Icons.logout;
   static const IconData logoutRounded = Icons.logout_rounded;
+  static const IconData markEmailReadRounded = Icons.mark_email_read_rounded;
   static const IconData medicalServicesOutlined =
       Icons.medical_services_outlined;
   static const IconData menuBook = Icons.menu_book;

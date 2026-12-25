@@ -42,8 +42,6 @@ class _LoginScreenState extends State<LoginScreen> {
         listener: (context, state) {
           if (state is AuthErrorState) {
             SnackBarHelper.showError(context, state.error);
-          } else if (state is AuthPasswordResetSuccessState) {
-            SnackBarHelper.showSuccess(context, state.message);
           } else if (state is AuthLoginSuccessState) {
             context.go(AppRoutes.home);
           }
@@ -57,8 +55,9 @@ class _LoginScreenState extends State<LoginScreen> {
             isLoading: isLoading,
             onLogin: _login,
             onGoogleTap: () => context.read<AuthCubit>().loginWithGoogle(),
-            onForgotPassword: (email) =>
-                context.read<AuthCubit>().sendPasswordResetEmail(email),
+            onForgotPassword: () => context.push(
+              AppRoutes.forgotPasswordWithEmail(_emailCtrl.text),
+            ),
             onBack: () => context.go(AppRoutes.role),
             onRegister: () => context.go(AppRoutes.register),
           );

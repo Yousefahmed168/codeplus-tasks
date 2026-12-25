@@ -192,7 +192,9 @@ class AuthService {
         return t.auth.errors.emailAlreadyInUse;
       case 'weak-password':
         return t.auth.errors.weakPassword;
+      case 'missing-email':
       case 'invalid-email':
+      case 'invalid-recipient-email':
         return t.auth.errors.invalidEmail;
       case 'user-disabled':
         return t.auth.errors.userDisabled;

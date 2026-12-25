@@ -105,16 +105,23 @@
       "title": "Welcome back",
       "subtitle": "You can search doctors, book appointments and manage your health",
       "forgotPassword": "Forgot password",
-      "forgotPasswordTitle": "Forgot password",
-      "forgotPasswordSubtitle": "Enter your email and we will send you a link to reset your password.",
-      "forgotPasswordSend": "Send Reset Link",
-      "forgotPasswordSending": "Sending...",
-      "forgotPasswordSuccess": "Reset link sent! Check your email",
-      "forgotPasswordError": "Unable to send the reset email. Please try again.",
       "noAccount": "Dont have an account? ",
       "joinUs": "Join us",
       "submitBtn": "Login",
       "loggingIn": "Logging in..."
+    },
+    "forgotPassword": {
+      "title": "Forgot password",
+      "subtitle": "Enter your email and we will send you a link to reset your password.",
+      "send": "Send Reset Link",
+      "sending": "Sending...",
+      "sentTitle": "Check your email",
+      "sentSubtitle": "We sent a password reset link to $email. Open the link to choose a new password.",
+      "checkSpam": "Can't find it? Check your spam or junk folder.",
+      "resend": "Resend email",
+      "resendIn": "Resend in $seconds s",
+      "resendSending": "Resending...",
+      "backToLogin": "Back to login"
     },
     "register": {
       "title": "Join us to start searching",
@@ -129,7 +136,6 @@
       "submitBtn": "Sign up",
       "creatingAccount": "Creating account..."
     },
-    "resetEmailSent": "Password reset email sent",
     "registrationSuccessful": "Registration successful",
     "errors": {
       "noAccountFound": "No account found with this email.",

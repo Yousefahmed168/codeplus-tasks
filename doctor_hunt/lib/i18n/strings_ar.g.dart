@@ -67,7 +67,7 @@ class _Translations$common$ar implements Translations$common$en {
 	final TranslationsAr _root; // ignore: unused_field
 
 	// Translations
-	@override String get appName => 'دكتور هانت';
+	@override String get appName => 'Doctor Hunt';
 	@override String get email => 'البريد الإلكتروني';
 	@override String get password => 'كلمة السر';
 	@override String get google => 'جوجل';
@@ -170,8 +170,8 @@ class _Translations$auth$ar implements Translations$auth$en {
 
 	// Translations
 	@override late final _Translations$auth$login$ar login = _Translations$auth$login$ar._(_root);
+	@override late final _Translations$auth$forgotPassword$ar forgotPassword = _Translations$auth$forgotPassword$ar._(_root);
 	@override late final _Translations$auth$register$ar register = _Translations$auth$register$ar._(_root);
-	@override String get resetEmailSent => 'تم إرسال بريد استعادة كلمة السر';
 	@override String get registrationSuccessful => 'تم إنشاء الحساب بنجاح';
 	@override late final _Translations$auth$errors$ar errors = _Translations$auth$errors$ar._(_root);
 }
@@ -528,16 +528,30 @@ class _Translations$auth$login$ar implements Translations$auth$login$en {
 	@override String get title => 'أهلًا بعودتك';
 	@override String get subtitle => 'يمكنك البحث عن دكتور وحجز المواعيد ومتابعة صحتك';
 	@override String get forgotPassword => 'نسيت كلمة السر؟';
-	@override String get forgotPasswordTitle => 'استعادة كلمة السر';
-	@override String get forgotPasswordSubtitle => 'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة السر.';
-	@override String get forgotPasswordSend => 'إرسال رابط الاستعادة';
-	@override String get forgotPasswordSending => 'جارٍ الإرسال...';
-	@override String get forgotPasswordSuccess => 'تم إرسال الرابط! راجع بريدك الإلكتروني';
-	@override String get forgotPasswordError => 'تعذّر إرسال بريد الاستعادة. حاول مرة أخرى.';
 	@override String get noAccount => 'ليس لديك حساب؟ ';
 	@override String get joinUs => 'انضم إلينا';
 	@override String get submitBtn => 'تسجيل الدخول';
 	@override String get loggingIn => 'جارٍ تسجيل الدخول...';
+}
+
+// Path: auth.forgotPassword
+class _Translations$auth$forgotPassword$ar implements Translations$auth$forgotPassword$en {
+	_Translations$auth$forgotPassword$ar._(this._root);
+
+	final TranslationsAr _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'استعادة كلمة السر';
+	@override String get subtitle => 'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة السر.';
+	@override String get send => 'إرسال رابط الاستعادة';
+	@override String get sending => 'جارٍ الإرسال...';
+	@override String get sentTitle => 'راجع بريدك الإلكتروني';
+	@override String sentSubtitle({required Object email}) => 'أرسلنا رابط إعادة تعيين كلمة السر إلى ${email}. افتح الرابط لاختيار كلمة سر جديدة.';
+	@override String get checkSpam => 'لم تجده؟ راجع مجلد الرسائل غير المرغوب فيها.';
+	@override String get resend => 'إعادة إرسال البريد';
+	@override String resendIn({required Object seconds}) => 'إعادة الإرسال خلال ${seconds} ث';
+	@override String get resendSending => 'جارٍ إعادة الإرسال...';
+	@override String get backToLogin => 'العودة لتسجيل الدخول';
 }
 
 // Path: auth.register
@@ -818,7 +832,7 @@ class _Translations$admin$availability$days$ar implements Translations$admin$ava
 extension on TranslationsAr {
 	dynamic _flatMapFunction(String path) {
 		return switch (path) {
-			'common.appName' => 'دكتور هانت',
+			'common.appName' => 'Doctor Hunt',
 			'common.email' => 'البريد الإلكتروني',
 			'common.password' => 'كلمة السر',
 			'common.google' => 'جوجل',
@@ -900,16 +914,21 @@ extension on TranslationsAr {
 			'auth.login.title' => 'أهلًا بعودتك',
 			'auth.login.subtitle' => 'يمكنك البحث عن دكتور وحجز المواعيد ومتابعة صحتك',
 			'auth.login.forgotPassword' => 'نسيت كلمة السر؟',
-			'auth.login.forgotPasswordTitle' => 'استعادة كلمة السر',
-			'auth.login.forgotPasswordSubtitle' => 'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة السر.',
-			'auth.login.forgotPasswordSend' => 'إرسال رابط الاستعادة',
-			'auth.login.forgotPasswordSending' => 'جارٍ الإرسال...',
-			'auth.login.forgotPasswordSuccess' => 'تم إرسال الرابط! راجع بريدك الإلكتروني',
-			'auth.login.forgotPasswordError' => 'تعذّر إرسال بريد الاستعادة. حاول مرة أخرى.',
 			'auth.login.noAccount' => 'ليس لديك حساب؟ ',
 			'auth.login.joinUs' => 'انضم إلينا',
 			'auth.login.submitBtn' => 'تسجيل الدخول',
 			'auth.login.loggingIn' => 'جارٍ تسجيل الدخول...',
+			'auth.forgotPassword.title' => 'استعادة كلمة السر',
+			'auth.forgotPassword.subtitle' => 'أدخل بريدك الإلكتروني وسنرسل لك رابطًا لإعادة تعيين كلمة السر.',
+			'auth.forgotPassword.send' => 'إرسال رابط الاستعادة',
+			'auth.forgotPassword.sending' => 'جارٍ الإرسال...',
+			'auth.forgotPassword.sentTitle' => 'راجع بريدك الإلكتروني',
+			'auth.forgotPassword.sentSubtitle' => ({required Object email}) => 'أرسلنا رابط إعادة تعيين كلمة السر إلى ${email}. افتح الرابط لاختيار كلمة سر جديدة.',
+			'auth.forgotPassword.checkSpam' => 'لم تجده؟ راجع مجلد الرسائل غير المرغوب فيها.',
+			'auth.forgotPassword.resend' => 'إعادة إرسال البريد',
+			'auth.forgotPassword.resendIn' => ({required Object seconds}) => 'إعادة الإرسال خلال ${seconds} ث',
+			'auth.forgotPassword.resendSending' => 'جارٍ إعادة الإرسال...',
+			'auth.forgotPassword.backToLogin' => 'العودة لتسجيل الدخول',
 			'auth.register.title' => 'انضم إلينا لبدء البحث',
 			'auth.register.subtitle' => 'يمكنك البحث عن دكتور وحجز المواعيد ومتابعة صحتك',
 			'auth.register.termsPrefix' => 'أوافق على ',
@@ -921,7 +940,6 @@ extension on TranslationsAr {
 			'auth.register.loginLink' => 'سجّل الدخول',
 			'auth.register.submitBtn' => 'إنشاء حساب',
 			'auth.register.creatingAccount' => 'جارٍ إنشاء الحساب...',
-			'auth.resetEmailSent' => 'تم إرسال بريد استعادة كلمة السر',
 			'auth.registrationSuccessful' => 'تم إنشاء الحساب بنجاح',
 			'auth.errors.noAccountFound' => 'لا يوجد حساب بهذا البريد الإلكتروني.',
 			'auth.errors.useAdminLogin' => 'لا يمكنك الدخول من هنا. استخدم شاشة دخول الإدارة.',

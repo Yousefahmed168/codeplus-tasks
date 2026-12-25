@@ -56,3 +56,5 @@ app.*.map.json
 # Firebase Admin SDK service account key
 scripts/serviceAccountKey.json
 
+# Widget Preview related
+.widget_preview/

@@ -41,17 +41,6 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
-  Future<void> sendPasswordResetEmail(String email) async {
-    emit(AuthLoadingState());
-    try {
-      await _authRepository.sendPasswordResetEmail(email);
-      emit(AuthPasswordResetSuccessState(t.auth.resetEmailSent));
-    } catch (e) {
-      debugPrint('AuthCubit: auth action failed: $e');
-      emit(AuthErrorState(_authRepository.messageForError(e)));
-    }
-  }
-
   Future<void> loginWithGoogle() async {
     emit(AuthLoadingState());
     try {

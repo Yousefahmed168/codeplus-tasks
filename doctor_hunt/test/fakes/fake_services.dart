@@ -38,6 +38,7 @@ class FakeAuthRepository implements AuthRepository {
   UserRole? roleValue;
   Object? loginError;
   Object? registerError;
+  Object? resetPasswordError;
   bool logoutCalled = false;
   EmailChangeResult emailChangeResult = EmailChangeResult.verificationSent;
   final List<String> resetEmails = <String>[];
@@ -88,6 +89,7 @@ class FakeAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendPasswordResetEmail(String email) async {
+    if (resetPasswordError != null) throw resetPasswordError!;
     resetEmails.add(email);
   }
 

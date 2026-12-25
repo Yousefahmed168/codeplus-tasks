@@ -26,6 +26,7 @@ class AppBackground extends StatelessWidget {
       backgroundColor: backgroundColor,
       resizeToAvoidBottomInset: resizeToAvoidBottomInset,
       body: Stack(
+        fit: StackFit.expand,
         children: [
           //  Top-left blob
           Positioned(top: -80, left: -120, child: GradientBlob()),
